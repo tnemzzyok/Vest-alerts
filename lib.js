@@ -177,6 +177,11 @@ export function findSetup(symbol, candles, cfg, livePrice) {
   // crossover must still hold on the last closed candle
   if ((dir === "LONG" && fast[n] <= slow[n]) || (dir === "SHORT" && fast[n] >= slow[n]))
     return { symbol, setup: null, reason: "crossover reversed" };
+  if (cfg.trendEma) {
+    const tr = ema(closes, cfg.trendEma);
+    if (dir === "LONG" && closes[n] <= tr[n]) return { symbol, setup: null, reason: `long cross but price is below the ${cfg.trendEma} EMA` };
+    if (dir === "SHORT" && closes[n] >= tr[n]) return { symbol, setup: null, reason: `short cross but price is above the ${cfg.trendEma} EMA` };
+  }
 
   // volatility check: current ATR vs its average of the last 50
   const recentAtr = a.slice(-50).filter(Number.isFinite);
@@ -194,7 +199,9 @@ export function findSetup(symbol, candles, cfg, livePrice) {
   return {
     symbol,
     name: NICE_NAMES[symbol] || symbol,
+    strategy: cfg.strategyName || "Trend",
     setup: {
+      strategy: cfg.strategyName || "Trend",
       direction: dir,
       entry: round(entry, dp),
       stopLoss: round(stop, dp),
@@ -203,40 +210,91 @@ export function findSetup(symbol, candles, cfg, livePrice) {
       highVolatility: highVol,
       ...size,
       signalCandleTime: new Date(candles[crossBar].t).toISOString(),
-      why: `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.` +
+      signalClosedAt: candles[crossBar].closeT,
+      why: `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart` +
+        (cfg.trendEma ? `, with price on the right side of the ${cfg.trendEma} EMA` : "") +
+        `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.` +
         (highVol ? " Volatility is high, so risk is cut." : ""),
     },
   };
 }
 
-export async function scanMarkets(cfg, markets = cfg.markets) {
-  let prices = {};
-  try { prices = await getMarkPrices(markets); } catch { /* fall back to last close */ }
+// Each strategy is the top-level config with its own overrides.
+export function strategiesFrom(cfg) {
+  const list = Array.isArray(cfg.strategies) && cfg.strategies.length ? cfg.strategies : [{}];
+  return list.filter((st) => st.enabled !== false).map((st) => {
+    const merged = { ...cfg, ...st };
+    delete merged.strategies;
+    return merged;
+  });
+}
+
+export async function getTakerFees() {
+  try {
+    const { data } = await getJson("/exchangeInfo");
+    const fees = {};
+    for (const s of data.symbols || []) fees[s.symbol] = Number(s.takerFee) || 0;
+    return fees;
+  } catch { return {}; }
+}
+
+async function scanOne(st, markets, prices, fees) {
   const results = [];
+  const step = INTERVAL_MS[st.interval] || 36e5;
   for (const sym of markets) {
     try {
       if (prices[sym] && prices[sym].status && prices[sym].status !== "TRADING") {
-        results.push({ symbol: sym, setup: null, reason: `market status ${prices[sym].status}` });
+        results.push({ symbol: sym, strategy: st.strategyName, setup: null, reason: `market status ${prices[sym].status}` });
         continue;
       }
-      const { candles, source } = await getCandles(sym, cfg.interval, 200);
-      const step = INTERVAL_MS[cfg.interval] || 36e5;
+      const { candles, source } = await getCandles(sym, st.interval, 200);
       const last = candles[candles.length - 1];
       if (!last || Date.now() - last.closeT > step * 3) {
-        results.push({ symbol: sym, setup: null, reason: `candle data is stale (latest ${last ? new Date(last.closeT).toISOString() : "none"} from ${source}) — skipped` });
+        results.push({ symbol: sym, strategy: st.strategyName, setup: null, reason: `candle data is stale (latest ${last ? new Date(last.closeT).toISOString() : "none"} from ${source}) — skipped` });
         continue;
       }
-      results.push(findSetup(sym, candles, cfg, prices[sym]?.price));
+      const r = findSetup(sym, candles, st, prices[sym]?.price);
+      if (r.setup) {
+        r.strategy = st.strategyName || "Trend";
+        // too late to act on?
+        if (st.maxSignalAgeMinutes && Date.now() - r.setup.signalClosedAt > st.maxSignalAgeMinutes * 6e4) {
+          results.push({ symbol: sym, strategy: r.strategy, setup: null, reason: `signal is older than ${st.maxSignalAgeMinutes} min — skipped` });
+          continue;
+        }
+        // fees vs risk
+        const fee = fees[sym];
+        if (Number.isFinite(fee)) {
+          const roundTrip = 2 * r.setup.notionalUSD * fee;
+          r.setup.roundTripFeeUSD = Number(roundTrip.toFixed(2));
+          if (st.maxFeeShareOfRisk && roundTrip > r.setup.riskDollars * st.maxFeeShareOfRisk) {
+            results.push({ symbol: sym, strategy: r.strategy, setup: null, reason: `fees ($${roundTrip.toFixed(2)}) would eat more than ${st.maxFeeShareOfRisk * 100}% of the $${r.setup.riskDollars} risk — skipped` });
+            continue;
+          }
+        }
+      }
+      results.push(r);
     } catch (e) {
-      results.push({ symbol: sym, setup: null, error: e.message });
+      results.push({ symbol: sym, strategy: st.strategyName, setup: null, error: e.message });
     }
   }
   return results;
 }
 
+export async function scanMarkets(cfg, markets) {
+  const strategies = strategiesFrom(cfg);
+  const allMarkets = [...new Set(strategies.flatMap((st) => markets || st.markets))];
+  let prices = {};
+  try { prices = await getMarkPrices(allMarkets); } catch { /* fall back to last close */ }
+  const fees = await getTakerFees();
+  const results = [];
+  for (const st of strategies) results.push(...await scanOne(st, markets || st.markets, prices, fees));
+  return results;
+}
+
 export function formatAlert(r) {
   const s = r.setup;
-  return `${r.name}: ${s.direction} at ${s.entry}\nStop ${s.stopLoss} | Target ${s.takeProfit}\n` +
+  return `[${s.strategy}] ${r.name}: ${s.direction} at ${s.entry}\nStop ${s.stopLoss} | Target ${s.takeProfit}\n` +
     `Size ${s.units} (≈$${s.notionalUSD}, ${s.leverage}x) | Risk $${s.riskDollars} (${s.riskPercent}%)` +
+    (Number.isFinite(s.roundTripFeeUSD) ? ` | Fees ≈$${s.roundTripFeeUSD}` : "") +
     (s.highVolatility ? " | High volatility" : "") + (s.cappedByMaxLeverage ? " | Capped by max leverage" : "");
 }

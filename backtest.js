@@ -1,0 +1,113 @@
+// Backtests every strategy in config.json on Vest's own price history.
+// Entry: open of the candle after the crossover closes. Exit: stop or target.
+// If a candle touches both, it counts as a LOSS (worst case). Fees included.
+// Writes results/backtest.md and results/backtest.json.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { getJson, loadConfig, strategiesFrom, getTakerFees, ema, atr } from "./lib.js";
+
+const INTERVAL_MS = { "1m": 6e4, "5m": 3e5, "15m": 9e5, "30m": 18e5, "1h": 36e5, "4h": 144e5, "1d": 864e5 };
+const DAYS = { "5m": 30, "15m": 60, "1h": 365, "4h": 730 };
+const RR_GRID = [0.5, 0.75, 1, 1.5, 2];
+
+async function history(symbol, interval) {
+  const step = INTERVAL_MS[interval];
+  const end = Date.now();
+  let start = end - (DAYS[interval] || 90) * 864e5;
+  const map = new Map();
+  let guard = 0;
+  while (start < end && guard++ < 200) {
+    const chunkEnd = Math.min(start + step * 500, end);
+    const { data } = await getJson("/klines", { symbol, interval, startTime: start, endTime: chunkEnd, limit: 500 });
+    const rows = Array.isArray(data) ? data : (data.klines || data.candles || data.data || []);
+    for (const r of rows) {
+      const k = Array.isArray(r)
+        ? { t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4] }
+        : { t: +(r.openTime ?? r.t), o: +r.open, h: +r.high, l: +r.low, c: +r.close };
+      if (Number.isFinite(k.c) && k.t + step <= end) map.set(k.t, k);
+    }
+    start = chunkEnd;
+  }
+  return [...map.values()].sort((a, b) => a.t - b.t);
+}
+
+function simulate(candles, st, rr, feeRate) {
+  const closes = candles.map((k) => k.c);
+  const fast = ema(closes, st.fastEma), slow = ema(closes, st.slowEma);
+  const trend = st.trendEma ? ema(closes, st.trendEma) : null;
+  const a = atr(candles, st.atrPeriod || 14);
+  const trades = [];
+  let i = Math.max(st.slowEma, st.trendEma || 0) + 1;
+  while (i < candles.length - 1) {
+    const up = fast[i] > slow[i] && fast[i - 1] <= slow[i - 1];
+    const dn = fast[i] < slow[i] && fast[i - 1] >= slow[i - 1];
+    let dir = up ? 1 : dn ? -1 : 0;
+    if (dir && trend && (dir === 1 ? closes[i] <= trend[i] : closes[i] >= trend[i])) dir = 0;
+    if (!dir || !Number.isFinite(a[i])) { i++; continue; }
+    const entry = candles[i + 1].o;
+    const risk = a[i] * st.stopAtr;
+    const stop = entry - dir * risk, target = entry + dir * risk * rr;
+    let outcome = null, j = i + 1;
+    for (; j < candles.length; j++) {
+      const k = candles[j];
+      const hitStop = dir === 1 ? k.l <= stop : k.h >= stop;
+      const hitTgt = dir === 1 ? k.h >= target : k.l <= target;
+      if (hitStop) { outcome = -1; break; }      // worst case if both
+      if (hitTgt) { outcome = rr; break; }
+    }
+    if (outcome === null) break; // still open at end of data
+    const feeR = (2 * entry * feeRate) / risk; // fees in R
+    trades.push({ t: candles[i].t, dir, r: outcome - feeR, win: outcome > 0 });
+    i = j + 1; // one trade at a time per market
+  }
+  return trades;
+}
+
+function stats(trades) {
+  const n = trades.length;
+  if (!n) return { trades: 0 };
+  const wins = trades.filter((t) => t.win).length;
+  const total = trades.reduce((s, t) => s + t.r, 0);
+  const gross = trades.filter((t) => t.r > 0).reduce((s, t) => s + t.r, 0);
+  const loss = -trades.filter((t) => t.r <= 0).reduce((s, t) => s + t.r, 0);
+  let streak = 0, maxStreak = 0, eq = 0, peak = 0, dd = 0;
+  for (const t of trades) {
+    streak = t.win ? 0 : streak + 1; maxStreak = Math.max(maxStreak, streak);
+    eq += t.r; peak = Math.max(peak, eq); dd = Math.max(dd, peak - eq);
+  }
+  return {
+    trades: n, winRate: +(wins / n * 100).toFixed(1), totalR: +total.toFixed(2),
+    avgR: +(total / n).toFixed(3), profitFactor: loss ? +(gross / loss).toFixed(2) : null,
+    maxLosingStreak: maxStreak, maxDrawdownR: +dd.toFixed(2),
+  };
+}
+
+const cfg = loadConfig();
+const fees = await getTakerFees();
+const out = { generated: new Date().toISOString(), note: "Fees included. Same-candle stop+target counted as a loss.", strategies: [] };
+const md = [`# Backtest results`, ``, `Generated ${out.generated}. Fees are included, and a candle that touches both the stop and the target counts as a loss.`, ``,
+  `R = the amount risked on a trade. +1R means you made what you risked, and -1R means you lost it.`, ``];
+
+// test every strategy, including ones switched off for alerts
+for (const st of strategiesFrom({ ...cfg, strategies: (cfg.strategies || [{}]).map((x) => ({ ...x, enabled: true })) })) {
+  const block = { strategy: st.strategyName, interval: st.interval, days: DAYS[st.interval], markets: {} };
+  md.push(`## ${st.strategyName} (${st.interval}, last ${DAYS[st.interval]} days)`, ``);
+  md.push(`| Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |`, `|---|---|---|---|---|---|---|---|---|`);
+  for (const sym of st.markets) {
+    let candles;
+    try { candles = await history(sym, st.interval); }
+    catch (e) { md.push(`| ${sym} | error: ${e.message} | | | | | | | |`); continue; }
+    block.markets[sym] = { candles: candles.length, from: candles[0] && new Date(candles[0].t).toISOString(), byTarget: {} };
+    for (const rr of RR_GRID) {
+      const s = stats(simulate(candles, st, rr, fees[sym] || 0));
+      block.markets[sym].byTarget[rr] = s;
+      md.push(`| ${sym} | ${rr} | ${s.trades} | ${s.winRate ?? "-"}% | ${s.avgR ?? "-"} | ${s.totalR ?? "-"} | ${s.profitFactor ?? "-"} | ${s.maxLosingStreak ?? "-"} | ${s.maxDrawdownR ?? "-"} |`);
+    }
+  }
+  md.push(``);
+  out.strategies.push(block);
+}
+
+mkdirSync("results", { recursive: true });
+writeFileSync("results/backtest.json", JSON.stringify(out, null, 2));
+writeFileSync("results/backtest.md", md.join("\n") + "\n");
+console.log(md.join("\n"));
