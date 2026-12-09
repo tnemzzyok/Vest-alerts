@@ -1,13 +1,16 @@
 name: Vest alerts
 on:
   schedule:
-    - cron: "3 * * * *"   # 3 minutes past every hour, just after each 1h candle closes
+    - cron: "*/5 * * * *"   # every 5 minutes (GitHub may run a few minutes late)
   workflow_dispatch:
     inputs:
       test:
         description: "Send a test notification only"
         type: boolean
         default: false
+concurrency:
+  group: vest-alerts
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -17,7 +20,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Restore alert memory
+        uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: alert-state-${{ github.run_id }}
+          restore-keys: alert-state-
       - name: Check markets
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: node cloud-check.js ${{ inputs.test && '--test' || '' }}
+        run: |
+          [ -f state.json ] || echo "{}" > state.json
+          node cloud-check.js ${{ inputs.test && '--test' || '' }}
+      - name: Save alert memory
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state.json
+          key: alert-state-${{ github.run_id }}

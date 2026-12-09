@@ -1,12 +1,12 @@
-// Runs once per hour on GitHub. Sends a phone alert (ntfy) when a setup appears
-// on the candle that just closed. Never places trades.
+// Runs every 5 minutes on GitHub. Sends a phone alert (ntfy) for each new setup.
+// Remembers what it already sent (state.json, kept in the Actions cache) so each
+// signal alerts once. Never places trades.
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { loadConfig, scanMarkets, formatAlert } from "./lib.js";
 
 const topic = process.env.NTFY_TOPIC;
 if (!topic) { console.error("NTFY_TOPIC secret is missing"); process.exit(1); }
-
-const cfg = loadConfig();
-cfg.freshBars = 1; // only the candle that just closed, so each signal alerts once
+const STATE = "state.json";
 
 async function send(title, body) {
   const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
@@ -17,20 +17,22 @@ async function send(title, body) {
 }
 
 if (process.argv.includes("--test")) {
-  await send("Vest cloud alerts are working", "Checks now run on GitHub every hour, even when your Mac is off.");
+  await send("Vest cloud alerts are working", "Trend (1h) and scalp (5m) checks run on GitHub every 5 minutes.");
   console.log("Test sent");
   process.exit(0);
 }
 
-const results = await scanMarkets(cfg);
+const state = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : {};
+const results = await scanMarkets(loadConfig());
 for (const r of results) {
-  if (r.setup) {
-    const text = formatAlert(r);
-    console.log("ALERT", text.replace(/\n/g, " | "));
-    await send(`Vest: ${r.name} ${r.setup.direction}`, text);
-  } else {
-    console.log(r.symbol, "-", r.reason || r.error);
-  }
+  if (!r.setup) { console.log(`[${r.strategy}] ${r.symbol} - ${r.reason || r.error}`); continue; }
+  const key = `${r.strategy}|${r.symbol}`;
+  const sig = `${r.setup.direction}@${r.setup.signalCandleTime}`;
+  if (state[key] === sig) { console.log(`[${r.strategy}] ${r.symbol} - already alerted`); continue; }
+  const text = formatAlert(r);
+  console.log("ALERT", text.replace(/\n/g, " | "));
+  await send(`Vest ${r.strategy}: ${r.name} ${r.setup.direction}`, text);
+  state[key] = sig;
 }
-const errors = results.filter((r) => r.error);
-if (errors.length === results.length) { console.error("Every market failed"); process.exit(1); }
+writeFileSync(STATE, JSON.stringify(state, null, 2));
+if (results.every((r) => r.error)) { console.error("Every market failed"); process.exit(1); }
