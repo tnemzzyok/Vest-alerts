@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T06:45:19.367Z",
+  "generated": "2026-12-09T06:45:38.292Z",
   "note": "Fees included. Same-candle stop+target counted as a loss.",
   "strategies": [
     {
@@ -8,257 +8,257 @@
       "days": 365,
       "markets": {
         "BTC-PERP": {
-          "candles": 499,
-          "from": "2026-11-18T11:00:00.000Z",
+          "candles": 17469,
+          "from": "2024-12-10T00:00:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 10,
-              "winRate": 70,
-              "totalR": 3.86,
-              "avgR": 0.386,
-              "profitFactor": 2.27,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.03
+              "trades": 307,
+              "winRate": 48.5,
+              "totalR": -17.4,
+              "avgR": -0.057,
+              "profitFactor": 0.89,
+              "maxLosingStreak": 8,
+              "maxDrawdownR": 40.07
             },
             "2": {
-              "trades": 10,
-              "winRate": 40,
-              "totalR": 1.86,
-              "avgR": 0.186,
-              "profitFactor": 1.31,
-              "maxLosingStreak": 4,
-              "maxDrawdownR": 4.06
+              "trades": 298,
+              "winRate": 33.6,
+              "totalR": -6.03,
+              "avgR": -0.02,
+              "profitFactor": 0.97,
+              "maxLosingStreak": 14,
+              "maxDrawdownR": 34.76
             },
             "0.5": {
-              "trades": 10,
-              "winRate": 90,
-              "totalR": 3.36,
-              "avgR": 0.336,
-              "profitFactor": 4.3,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.02
+              "trades": 311,
+              "winRate": 64.3,
+              "totalR": -19.49,
+              "avgR": -0.063,
+              "profitFactor": 0.83,
+              "maxLosingStreak": 8,
+              "maxDrawdownR": 25.69
             },
             "0.75": {
-              "trades": 10,
-              "winRate": 80,
-              "totalR": 3.86,
-              "avgR": 0.386,
-              "profitFactor": 2.9,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.03
+              "trades": 309,
+              "winRate": 57.6,
+              "totalR": -5.95,
+              "avgR": -0.019,
+              "profitFactor": 0.96,
+              "maxLosingStreak": 8,
+              "maxDrawdownR": 23.02
             },
             "1.5": {
-              "trades": 10,
-              "winRate": 60,
-              "totalR": 4.86,
-              "avgR": 0.486,
-              "profitFactor": 2.2,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.03
+              "trades": 303,
+              "winRate": 38.9,
+              "totalR": -16.19,
+              "avgR": -0.053,
+              "profitFactor": 0.91,
+              "maxLosingStreak": 14,
+              "maxDrawdownR": 44.2
             }
           }
         },
         "NDX-USD-PERP": {
-          "candles": 499,
-          "from": "2026-11-18T11:00:00.000Z",
+          "candles": 13694,
+          "from": "2024-07-19T04:00:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 5,
-              "winRate": 60,
-              "totalR": 0.95,
-              "avgR": 0.19,
-              "profitFactor": 1.47,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.02
+              "trades": 218,
+              "winRate": 48.2,
+              "totalR": -10.13,
+              "avgR": -0.046,
+              "profitFactor": 0.91,
+              "maxLosingStreak": 7,
+              "maxDrawdownR": 19
             },
             "2": {
-              "trades": 5,
-              "winRate": 60,
-              "totalR": 3.95,
-              "avgR": 0.79,
-              "profitFactor": 2.96,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.02
+              "trades": 217,
+              "winRate": 32.7,
+              "totalR": -6.11,
+              "avgR": -0.028,
+              "profitFactor": 0.96,
+              "maxLosingStreak": 14,
+              "maxDrawdownR": 27.25
             },
             "0.5": {
-              "trades": 5,
-              "winRate": 80,
-              "totalR": 0.95,
-              "avgR": 0.19,
-              "profitFactor": 1.94,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.01
+              "trades": 221,
+              "winRate": 65.6,
+              "totalR": -5.65,
+              "avgR": -0.026,
+              "profitFactor": 0.93,
+              "maxLosingStreak": 6,
+              "maxDrawdownR": 12.35
             },
             "0.75": {
-              "trades": 5,
-              "winRate": 60,
-              "totalR": 0.2,
-              "avgR": 0.04,
-              "profitFactor": 1.1,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.02
+              "trades": 219,
+              "winRate": 53.9,
+              "totalR": -14.64,
+              "avgR": -0.067,
+              "profitFactor": 0.86,
+              "maxLosingStreak": 7,
+              "maxDrawdownR": 20.02
             },
             "1.5": {
-              "trades": 5,
-              "winRate": 60,
-              "totalR": 2.45,
-              "avgR": 0.49,
-              "profitFactor": 2.21,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.02
+              "trades": 218,
+              "winRate": 39.9,
+              "totalR": -2.63,
+              "avgR": -0.012,
+              "profitFactor": 0.98,
+              "maxLosingStreak": 8,
+              "maxDrawdownR": 21.24
             }
           }
         },
         "CL-PERP": {
-          "candles": 499,
-          "from": "2026-11-18T11:00:00.000Z",
+          "candles": 13568,
+          "from": "2024-07-19T04:00:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 9,
-              "winRate": 66.7,
-              "totalR": 2.93,
-              "avgR": 0.325,
-              "profitFactor": 1.97,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.02
+              "trades": 222,
+              "winRate": 52.3,
+              "totalR": 8.82,
+              "avgR": 0.04,
+              "profitFactor": 1.08,
+              "maxLosingStreak": 6,
+              "maxDrawdownR": 13.39
             },
             "2": {
-              "trades": 9,
-              "winRate": 44.4,
-              "totalR": 2.93,
-              "avgR": 0.325,
-              "profitFactor": 1.58,
-              "maxLosingStreak": 3,
-              "maxDrawdownR": 3.03
+              "trades": 219,
+              "winRate": 35.6,
+              "totalR": 13.84,
+              "avgR": 0.063,
+              "profitFactor": 1.1,
+              "maxLosingStreak": 14,
+              "maxDrawdownR": 19.41
             },
             "0.5": {
-              "trades": 9,
+              "trades": 225,
               "winRate": 66.7,
-              "totalR": -0.07,
-              "avgR": -0.008,
+              "totalR": -1.21,
+              "avgR": -0.005,
               "profitFactor": 0.98,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.03
+              "maxLosingStreak": 5,
+              "maxDrawdownR": 14.36
             },
             "0.75": {
-              "trades": 9,
-              "winRate": 66.7,
-              "totalR": 1.43,
-              "avgR": 0.159,
-              "profitFactor": 1.47,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.02
+              "trades": 222,
+              "winRate": 59.5,
+              "totalR": 7.82,
+              "avgR": 0.035,
+              "profitFactor": 1.09,
+              "maxLosingStreak": 5,
+              "maxDrawdownR": 11.64
             },
             "1.5": {
-              "trades": 9,
-              "winRate": 55.6,
-              "totalR": 3.43,
-              "avgR": 0.381,
-              "profitFactor": 1.85,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.02
+              "trades": 221,
+              "winRate": 41.2,
+              "totalR": 5.33,
+              "avgR": 0.024,
+              "profitFactor": 1.04,
+              "maxLosingStreak": 9,
+              "maxDrawdownR": 19.41
             }
           }
         },
         "GC-PERP": {
-          "candles": 499,
-          "from": "2026-11-18T11:00:00.000Z",
+          "candles": 13729,
+          "from": "2024-07-19T04:00:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 10,
-              "winRate": 50,
-              "totalR": -0.08,
-              "avgR": -0.008,
-              "profitFactor": 0.99,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 3.05
+              "trades": 219,
+              "winRate": 51.6,
+              "totalR": 4.95,
+              "avgR": 0.023,
+              "profitFactor": 1.05,
+              "maxLosingStreak": 6,
+              "maxDrawdownR": 16
             },
             "2": {
-              "trades": 9,
-              "winRate": 44.4,
-              "totalR": 2.93,
-              "avgR": 0.326,
-              "profitFactor": 1.58,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.02
+              "trades": 206,
+              "winRate": 35,
+              "totalR": 8.07,
+              "avgR": 0.039,
+              "profitFactor": 1.06,
+              "maxLosingStreak": 9,
+              "maxDrawdownR": 15.54
             },
             "0.5": {
-              "trades": 10,
-              "winRate": 60,
-              "totalR": -1.08,
-              "avgR": -0.108,
-              "profitFactor": 0.73,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.55
+              "trades": 225,
+              "winRate": 65.8,
+              "totalR": -5.11,
+              "avgR": -0.023,
+              "profitFactor": 0.93,
+              "maxLosingStreak": 5,
+              "maxDrawdownR": 18.02
             },
             "0.75": {
-              "trades": 10,
-              "winRate": 50,
-              "totalR": -1.33,
-              "avgR": -0.133,
-              "profitFactor": 0.74,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 3.55
+              "trades": 223,
+              "winRate": 59.2,
+              "totalR": 5.9,
+              "avgR": 0.026,
+              "profitFactor": 1.06,
+              "maxLosingStreak": 5,
+              "maxDrawdownR": 12.54
             },
             "1.5": {
-              "trades": 9,
-              "winRate": 44.4,
-              "totalR": 0.93,
-              "avgR": 0.104,
-              "profitFactor": 1.19,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.05
+              "trades": 212,
+              "winRate": 39.6,
+              "totalR": -3.98,
+              "avgR": -0.019,
+              "profitFactor": 0.97,
+              "maxLosingStreak": 9,
+              "maxDrawdownR": 17.05
             }
           }
         },
         "SPX-USD-PERP": {
-          "candles": 499,
-          "from": "2026-11-18T11:00:00.000Z",
+          "candles": 13698,
+          "from": "2024-07-19T04:00:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 8,
-              "winRate": 62.5,
-              "totalR": 1.9,
-              "avgR": 0.237,
-              "profitFactor": 1.63,
-              "maxLosingStreak": 3,
-              "maxDrawdownR": 3.03
+              "trades": 241,
+              "winRate": 46.9,
+              "totalR": -18.51,
+              "avgR": -0.077,
+              "profitFactor": 0.86,
+              "maxLosingStreak": 6,
+              "maxDrawdownR": 21.28
             },
             "2": {
-              "trades": 7,
-              "winRate": 42.9,
-              "totalR": 1.91,
-              "avgR": 0.273,
-              "profitFactor": 1.47,
-              "maxLosingStreak": 4,
-              "maxDrawdownR": 4.05
+              "trades": 235,
+              "winRate": 32.8,
+              "totalR": -7.43,
+              "avgR": -0.032,
+              "profitFactor": 0.95,
+              "maxLosingStreak": 10,
+              "maxDrawdownR": 17.47
             },
             "0.5": {
-              "trades": 8,
-              "winRate": 87.5,
-              "totalR": 2.4,
-              "avgR": 0.3,
-              "profitFactor": 3.37,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.01
+              "trades": 245,
+              "winRate": 61.6,
+              "totalR": -22.06,
+              "avgR": -0.09,
+              "profitFactor": 0.77,
+              "maxLosingStreak": 5,
+              "maxDrawdownR": 24.74
             },
             "0.75": {
-              "trades": 8,
-              "winRate": 62.5,
-              "totalR": 0.65,
-              "avgR": 0.081,
-              "profitFactor": 1.21,
-              "maxLosingStreak": 3,
-              "maxDrawdownR": 3.03
+              "trades": 241,
+              "winRate": 53.9,
+              "totalR": -17.01,
+              "avgR": -0.071,
+              "profitFactor": 0.85,
+              "maxLosingStreak": 5,
+              "maxDrawdownR": 21.2
             },
             "1.5": {
-              "trades": 8,
-              "winRate": 50,
-              "totalR": 1.9,
-              "avgR": 0.237,
-              "profitFactor": 1.47,
-              "maxLosingStreak": 4,
-              "maxDrawdownR": 4.05
+              "trades": 238,
+              "winRate": 37.8,
+              "totalR": -16.46,
+              "avgR": -0.069,
+              "profitFactor": 0.89,
+              "maxLosingStreak": 10,
+              "maxDrawdownR": 20.67
             }
           }
         }
@@ -270,257 +270,206 @@
       "days": 30,
       "markets": {
         "BTC-PERP": {
-          "candles": 500,
-          "from": "2026-12-07T13:05:00.000Z",
+          "candles": 17073,
+          "from": "2026-10-11T00:00:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 22,
-              "winRate": 45.5,
-              "totalR": -3.5,
-              "avgR": -0.159,
+              "trades": 602,
+              "winRate": 49.8,
+              "totalR": -93.14,
+              "avgR": -0.155,
               "profitFactor": 0.73,
-              "maxLosingStreak": 5,
-              "maxDrawdownR": 6.31
+              "maxLosingStreak": 8,
+              "maxDrawdownR": 102.42
             },
             "2": {
-              "trades": 22,
-              "winRate": 40.9,
-              "totalR": 3.5,
-              "avgR": 0.159,
-              "profitFactor": 1.25,
-              "maxLosingStreak": 5,
-              "maxDrawdownR": 5.44
+              "trades": 570,
+              "winRate": 36.1,
+              "totalR": -38.65,
+              "avgR": -0.068,
+              "profitFactor": 0.91,
+              "maxLosingStreak": 13,
+              "maxDrawdownR": 72.73
             },
             "0.5": {
-              "trades": 22,
-              "winRate": 59.1,
-              "totalR": -4,
-              "avgR": -0.182,
-              "profitFactor": 0.59,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 5.76
+              "trades": 608,
+              "winRate": 62,
+              "totalR": -134.43,
+              "avgR": -0.221,
+              "profitFactor": 0.49,
+              "maxLosingStreak": 7,
+              "maxDrawdownR": 135.42
             },
             "0.75": {
-              "trades": 22,
-              "winRate": 45.5,
-              "totalR": -6,
-              "avgR": -0.273,
-              "profitFactor": 0.53,
-              "maxLosingStreak": 5,
-              "maxDrawdownR": 8.06
+              "trades": 603,
+              "winRate": 54.6,
+              "totalR": -118.51,
+              "avgR": -0.197,
+              "profitFactor": 0.62,
+              "maxLosingStreak": 7,
+              "maxDrawdownR": 124.29
             },
             "1.5": {
-              "trades": 22,
-              "winRate": 45.5,
-              "totalR": 1.5,
-              "avgR": 0.068,
-              "profitFactor": 1.12,
-              "maxLosingStreak": 5,
-              "maxDrawdownR": 5.44
+              "trades": 590,
+              "winRate": 42.4,
+              "totalR": -54.81,
+              "avgR": -0.093,
+              "profitFactor": 0.86,
+              "maxLosingStreak": 11,
+              "maxDrawdownR": 77.27
             }
           }
         },
         "NDX-USD-PERP": {
-          "candles": 500,
-          "from": "2026-12-07T13:05:00.000Z",
+          "candles": 13319,
+          "from": "2026-09-30T04:05:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 17,
-              "winRate": 70.6,
-              "totalR": 6.26,
-              "avgR": 0.368,
-              "profitFactor": 2.2,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.12
+              "trades": 433,
+              "winRate": 50.3,
+              "totalR": -17.8,
+              "avgR": -0.041,
+              "profitFactor": 0.92,
+              "maxLosingStreak": 15,
+              "maxDrawdownR": 42.48
             },
             "2": {
-              "trades": 16,
-              "winRate": 43.8,
-              "totalR": 4.3,
-              "avgR": 0.269,
-              "profitFactor": 1.46,
-              "maxLosingStreak": 3,
-              "maxDrawdownR": 3.17
+              "trades": 413,
+              "winRate": 32.4,
+              "totalR": -30.84,
+              "avgR": -0.075,
+              "profitFactor": 0.89,
+              "maxLosingStreak": 18,
+              "maxDrawdownR": 40.89
             },
             "0.5": {
-              "trades": 17,
-              "winRate": 76.5,
-              "totalR": 1.76,
-              "avgR": 0.104,
-              "profitFactor": 1.42,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.19
+              "trades": 444,
+              "winRate": 63.5,
+              "totalR": -42.34,
+              "avgR": -0.095,
+              "profitFactor": 0.75,
+              "maxLosingStreak": 7,
+              "maxDrawdownR": 51.24
             },
             "0.75": {
-              "trades": 17,
-              "winRate": 70.6,
-              "totalR": 3.26,
-              "avgR": 0.192,
-              "profitFactor": 1.63,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.37
+              "trades": 439,
+              "winRate": 55.6,
+              "totalR": -33.17,
+              "avgR": -0.076,
+              "profitFactor": 0.84,
+              "maxLosingStreak": 11,
+              "maxDrawdownR": 53.26
             },
             "1.5": {
-              "trades": 17,
-              "winRate": 64.7,
-              "totalR": 9.76,
-              "avgR": 0.574,
-              "profitFactor": 2.56,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.11
+              "trades": 423,
+              "winRate": 38.3,
+              "totalR": -38.34,
+              "avgR": -0.091,
+              "profitFactor": 0.86,
+              "maxLosingStreak": 17,
+              "maxDrawdownR": 59.19
             }
           }
         },
         "CL-PERP": {
-          "candles": 500,
-          "from": "2026-12-07T13:05:00.000Z",
+          "candles": 13362,
+          "from": "2026-09-30T04:00:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 16,
-              "winRate": 56.3,
-              "totalR": 1.29,
-              "avgR": 0.081,
-              "profitFactor": 1.18,
-              "maxLosingStreak": 6,
-              "maxDrawdownR": 6.28
+              "trades": 429,
+              "winRate": 52.2,
+              "totalR": 7.51,
+              "avgR": 0.018,
+              "profitFactor": 1.04,
+              "maxLosingStreak": 7,
+              "maxDrawdownR": 21.21
             },
             "2": {
-              "trades": 16,
-              "winRate": 43.8,
-              "totalR": 4.29,
-              "avgR": 0.268,
-              "profitFactor": 1.45,
-              "maxLosingStreak": 6,
-              "maxDrawdownR": 6.28
-            },
-            "0.5": {
-              "trades": 16,
-              "winRate": 56.3,
-              "totalR": -3.21,
-              "avgR": -0.2,
-              "profitFactor": 0.57,
-              "maxLosingStreak": 6,
-              "maxDrawdownR": 6.28
-            },
-            "0.75": {
-              "trades": 16,
-              "winRate": 56.3,
-              "totalR": -0.96,
-              "avgR": -0.06,
-              "profitFactor": 0.87,
-              "maxLosingStreak": 6,
-              "maxDrawdownR": 6.28
-            },
-            "1.5": {
-              "trades": 16,
-              "winRate": 56.3,
-              "totalR": 5.79,
-              "avgR": 0.362,
-              "profitFactor": 1.78,
-              "maxLosingStreak": 6,
-              "maxDrawdownR": 6.28
-            }
-          }
-        },
-        "GC-PERP": {
-          "candles": 500,
-          "from": "2026-12-07T13:05:00.000Z",
-          "byTarget": {
-            "1": {
-              "trades": 17,
-              "winRate": 35.3,
-              "totalR": -5.67,
-              "avgR": -0.333,
-              "profitFactor": 0.5,
-              "maxLosingStreak": 4,
-              "maxDrawdownR": 5.67
-            },
-            "2": {
-              "trades": 16,
-              "winRate": 25,
-              "totalR": -4.63,
-              "avgR": -0.289,
-              "profitFactor": 0.63,
+              "trades": 406,
+              "winRate": 37.2,
+              "totalR": 36.32,
+              "avgR": 0.089,
+              "profitFactor": 1.14,
               "maxLosingStreak": 8,
-              "maxDrawdownR": 8.32
+              "maxDrawdownR": 22.12
             },
             "0.5": {
-              "trades": 18,
-              "winRate": 50,
-              "totalR": -5.2,
-              "avgR": -0.289,
-              "profitFactor": 0.44,
-              "maxLosingStreak": 3,
-              "maxDrawdownR": 5.66
+              "trades": 438,
+              "winRate": 67.6,
+              "totalR": -5.74,
+              "avgR": -0.013,
+              "profitFactor": 0.96,
+              "maxLosingStreak": 5,
+              "maxDrawdownR": 21.49
             },
             "0.75": {
-              "trades": 17,
-              "winRate": 41.2,
-              "totalR": -5.42,
-              "avgR": -0.319,
-              "profitFactor": 0.48,
-              "maxLosingStreak": 3,
-              "maxDrawdownR": 5.42
+              "trades": 433,
+              "winRate": 60.5,
+              "totalR": 13.92,
+              "avgR": 0.032,
+              "profitFactor": 1.08,
+              "maxLosingStreak": 5,
+              "maxDrawdownR": 19.15
             },
             "1.5": {
-              "trades": 17,
-              "winRate": 35.3,
-              "totalR": -2.67,
-              "avgR": -0.157,
-              "profitFactor": 0.77,
-              "maxLosingStreak": 4,
-              "maxDrawdownR": 4.36
+              "trades": 423,
+              "winRate": 43.3,
+              "totalR": 23.25,
+              "avgR": 0.055,
+              "profitFactor": 1.09,
+              "maxLosingStreak": 7,
+              "maxDrawdownR": 20.4
             }
           }
         },
         "SPX-USD-PERP": {
-          "candles": 500,
-          "from": "2026-12-07T13:05:00.000Z",
+          "candles": 13323,
+          "from": "2026-09-30T04:05:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 13,
-              "winRate": 76.9,
-              "totalR": 6,
-              "avgR": 0.461,
-              "profitFactor": 2.82,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.11
+              "trades": 423,
+              "winRate": 50.8,
+              "totalR": -29.91,
+              "avgR": -0.071,
+              "profitFactor": 0.87,
+              "maxLosingStreak": 6,
+              "maxDrawdownR": 42.64
             },
             "2": {
-              "trades": 13,
-              "winRate": 61.5,
-              "totalR": 10,
-              "avgR": 0.769,
-              "profitFactor": 2.85,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.15
+              "trades": 401,
+              "winRate": 33.9,
+              "totalR": -27.97,
+              "avgR": -0.07,
+              "profitFactor": 0.9,
+              "maxLosingStreak": 13,
+              "maxDrawdownR": 64.42
             },
             "0.5": {
-              "trades": 13,
-              "winRate": 92.3,
-              "totalR": 4,
-              "avgR": 0.307,
-              "profitFactor": 4.71,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.08
+              "trades": 430,
+              "winRate": 62.1,
+              "totalR": -67.04,
+              "avgR": -0.156,
+              "profitFactor": 0.62,
+              "maxLosingStreak": 6,
+              "maxDrawdownR": 73.54
             },
             "0.75": {
-              "trades": 13,
-              "winRate": 84.6,
-              "totalR": 5.25,
-              "avgR": 0.404,
-              "profitFactor": 3.39,
-              "maxLosingStreak": 1,
-              "maxDrawdownR": 1.11
+              "trades": 428,
+              "winRate": 55.1,
+              "totalR": -52.35,
+              "avgR": -0.122,
+              "profitFactor": 0.75,
+              "maxLosingStreak": 6,
+              "maxDrawdownR": 60.52
             },
             "1.5": {
-              "trades": 13,
-              "winRate": 69.2,
-              "totalR": 8.5,
-              "avgR": 0.654,
-              "profitFactor": 2.95,
-              "maxLosingStreak": 2,
-              "maxDrawdownR": 2.15
+              "trades": 414,
+              "winRate": 39.1,
+              "totalR": -44.95,
+              "avgR": -0.109,
+              "profitFactor": 0.84,
+              "maxLosingStreak": 13,
+              "maxDrawdownR": 63.19
             }
           }
         }
@@ -532,257 +481,257 @@
       "days": 30,
       "markets": {
         "BTC-PERP": {
-          "candles": 500,
-          "from": "2026-12-07T13:05:00.000Z",
+          "candles": 17073,
+          "from": "2026-10-11T00:00:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 35,
-              "winRate": 40,
-              "totalR": -9.39,
-              "avgR": -0.268,
-              "profitFactor": 0.58,
-              "maxLosingStreak": 3,
-              "maxDrawdownR": 9.39
+              "trades": 1288,
+              "winRate": 50.9,
+              "totalR": -170.59,
+              "avgR": -0.132,
+              "profitFactor": 0.76,
+              "maxLosingStreak": 11,
+              "maxDrawdownR": 172.16
             },
             "2": {
-              "trades": 31,
-              "winRate": 25.8,
-              "totalR": -9.13,
-              "avgR": -0.295,
-              "profitFactor": 0.63,
-              "maxLosingStreak": 6,
-              "maxDrawdownR": 11.05
+              "trades": 1070,
+              "winRate": 34.2,
+              "totalR": -133,
+              "avgR": -0.124,
+              "profitFactor": 0.84,
+              "maxLosingStreak": 18,
+              "maxDrawdownR": 147.79
             },
             "0.5": {
-              "trades": 37,
-              "winRate": 56.8,
-              "totalR": -8.09,
-              "avgR": -0.219,
-              "profitFactor": 0.53,
-              "maxLosingStreak": 3,
-              "maxDrawdownR": 9.31
+              "trades": 1447,
+              "winRate": 66.1,
+              "totalR": -227.73,
+              "avgR": -0.157,
+              "profitFactor": 0.6,
+              "maxLosingStreak": 8,
+              "maxDrawdownR": 230.2
             },
             "0.75": {
-              "trades": 36,
-              "winRate": 47.2,
-              "totalR": -8.74,
-              "avgR": -0.243,
-              "profitFactor": 0.57,
-              "maxLosingStreak": 3,
-              "maxDrawdownR": 10.72
+              "trades": 1355,
+              "winRate": 57.3,
+              "totalR": -199.15,
+              "avgR": -0.147,
+              "profitFactor": 0.7,
+              "maxLosingStreak": 11,
+              "maxDrawdownR": 203.69
             },
             "1.5": {
-              "trades": 31,
-              "winRate": 35.5,
-              "totalR": -5.63,
-              "avgR": -0.182,
-              "profitFactor": 0.74,
-              "maxLosingStreak": 6,
-              "maxDrawdownR": 8.32
+              "trades": 1183,
+              "winRate": 40.5,
+              "totalR": -162.59,
+              "avgR": -0.137,
+              "profitFactor": 0.8,
+              "maxLosingStreak": 17,
+              "maxDrawdownR": 167.48
             }
           }
         },
         "NDX-USD-PERP": {
-          "candles": 500,
-          "from": "2026-12-07T13:05:00.000Z",
+          "candles": 13319,
+          "from": "2026-09-30T04:05:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 33,
-              "winRate": 45.5,
-              "totalR": -4.5,
-              "avgR": -0.136,
-              "profitFactor": 0.76,
-              "maxLosingStreak": 6,
-              "maxDrawdownR": 10.12
+              "trades": 971,
+              "winRate": 48.5,
+              "totalR": -74.13,
+              "avgR": -0.076,
+              "profitFactor": 0.86,
+              "maxLosingStreak": 13,
+              "maxDrawdownR": 87.1
             },
             "2": {
-              "trades": 24,
-              "winRate": 25,
-              "totalR": -7.06,
-              "avgR": -0.294,
-              "profitFactor": 0.62,
-              "maxLosingStreak": 8,
-              "maxDrawdownR": 11
+              "trades": 824,
+              "winRate": 33.9,
+              "totalR": -25.3,
+              "avgR": -0.031,
+              "profitFactor": 0.96,
+              "maxLosingStreak": 14,
+              "maxDrawdownR": 59.8
             },
             "0.5": {
-              "trades": 35,
-              "winRate": 57.1,
-              "totalR": -6.6,
-              "avgR": -0.189,
-              "profitFactor": 0.58,
-              "maxLosingStreak": 6,
-              "maxDrawdownR": 10.63
+              "trades": 1057,
+              "winRate": 63.7,
+              "totalR": -96.56,
+              "avgR": -0.091,
+              "profitFactor": 0.76,
+              "maxLosingStreak": 7,
+              "maxDrawdownR": 101.52
             },
             "0.75": {
-              "trades": 34,
-              "winRate": 52.9,
-              "totalR": -4.04,
-              "avgR": -0.119,
-              "profitFactor": 0.76,
-              "maxLosingStreak": 6,
-              "maxDrawdownR": 9.41
+              "trades": 1014,
+              "winRate": 54.8,
+              "totalR": -87.93,
+              "avgR": -0.087,
+              "profitFactor": 0.82,
+              "maxLosingStreak": 8,
+              "maxDrawdownR": 96.79
             },
             "1.5": {
-              "trades": 26,
-              "winRate": 34.6,
-              "totalR": -4.67,
-              "avgR": -0.18,
-              "profitFactor": 0.74,
-              "maxLosingStreak": 6,
-              "maxDrawdownR": 8.83
+              "trades": 888,
+              "winRate": 39.9,
+              "totalR": -44.3,
+              "avgR": -0.05,
+              "profitFactor": 0.92,
+              "maxLosingStreak": 14,
+              "maxDrawdownR": 65.56
             }
           }
         },
         "CL-PERP": {
-          "candles": 500,
-          "from": "2026-12-07T13:05:00.000Z",
+          "candles": 13362,
+          "from": "2026-09-30T04:00:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 35,
-              "winRate": 40,
-              "totalR": -8.53,
-              "avgR": -0.244,
-              "profitFactor": 0.61,
-              "maxLosingStreak": 5,
-              "maxDrawdownR": 14.24
+              "trades": 896,
+              "winRate": 52.1,
+              "totalR": 13.9,
+              "avgR": 0.016,
+              "profitFactor": 1.03,
+              "maxLosingStreak": 9,
+              "maxDrawdownR": 37.69
             },
             "2": {
-              "trades": 27,
-              "winRate": 29.6,
-              "totalR": -4.15,
-              "avgR": -0.154,
-              "profitFactor": 0.79,
-              "maxLosingStreak": 5,
-              "maxDrawdownR": 10.07
+              "trades": 751,
+              "winRate": 36.9,
+              "totalR": 60.24,
+              "avgR": 0.08,
+              "profitFactor": 1.12,
+              "maxLosingStreak": 11,
+              "maxDrawdownR": 33.32
             },
             "0.5": {
-              "trades": 38,
-              "winRate": 55.3,
-              "totalR": -8.18,
-              "avgR": -0.215,
-              "profitFactor": 0.54,
-              "maxLosingStreak": 5,
-              "maxDrawdownR": 11.32
+              "trades": 1004,
+              "winRate": 66,
+              "totalR": -36.74,
+              "avgR": -0.037,
+              "profitFactor": 0.9,
+              "maxLosingStreak": 6,
+              "maxDrawdownR": 42.51
             },
             "0.75": {
-              "trades": 36,
-              "winRate": 41.7,
-              "totalR": -11.3,
-              "avgR": -0.314,
-              "profitFactor": 0.49,
-              "maxLosingStreak": 5,
-              "maxDrawdownR": 15.51
+              "trades": 944,
+              "winRate": 58.6,
+              "totalR": -1.86,
+              "avgR": -0.002,
+              "profitFactor": 1,
+              "maxLosingStreak": 7,
+              "maxDrawdownR": 36.27
             },
             "1.5": {
-              "trades": 32,
-              "winRate": 37.5,
-              "totalR": -3.3,
-              "avgR": -0.103,
-              "profitFactor": 0.84,
-              "maxLosingStreak": 5,
-              "maxDrawdownR": 10.61
+              "trades": 820,
+              "winRate": 42.4,
+              "totalR": 28.02,
+              "avgR": 0.034,
+              "profitFactor": 1.06,
+              "maxLosingStreak": 9,
+              "maxDrawdownR": 37.34
             }
           }
         },
         "GC-PERP": {
-          "candles": 500,
-          "from": "2026-12-07T13:05:00.000Z",
+          "candles": 13357,
+          "from": "2026-09-30T04:00:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 32,
-              "winRate": 50,
-              "totalR": -1.52,
-              "avgR": -0.047,
-              "profitFactor": 0.91,
-              "maxLosingStreak": 4,
-              "maxDrawdownR": 5.7
+              "trades": 977,
+              "winRate": 51.4,
+              "totalR": -20.14,
+              "avgR": -0.021,
+              "profitFactor": 0.96,
+              "maxLosingStreak": 6,
+              "maxDrawdownR": 40.61
             },
             "2": {
-              "trades": 25,
-              "winRate": 20,
-              "totalR": -11.17,
-              "avgR": -0.447,
-              "profitFactor": 0.47,
+              "trades": 822,
+              "winRate": 35.3,
+              "totalR": 8.72,
+              "avgR": 0.011,
+              "profitFactor": 1.02,
               "maxLosingStreak": 13,
-              "maxDrawdownR": 13.65
+              "maxDrawdownR": 39.72
             },
             "0.5": {
-              "trades": 37,
-              "winRate": 62.2,
-              "totalR": -4.2,
-              "avgR": -0.113,
-              "profitFactor": 0.71,
-              "maxLosingStreak": 3,
-              "maxDrawdownR": 5.87
+              "trades": 1079,
+              "winRate": 67.9,
+              "totalR": -31.39,
+              "avgR": -0.029,
+              "profitFactor": 0.91,
+              "maxLosingStreak": 6,
+              "maxDrawdownR": 43.5
             },
             "0.75": {
-              "trades": 35,
-              "winRate": 51.4,
-              "totalR": -5.13,
-              "avgR": -0.146,
-              "profitFactor": 0.71,
-              "maxLosingStreak": 3,
-              "maxDrawdownR": 7.58
+              "trades": 1013,
+              "winRate": 57.2,
+              "totalR": -48.58,
+              "avgR": -0.048,
+              "profitFactor": 0.89,
+              "maxLosingStreak": 6,
+              "maxDrawdownR": 54.86
             },
             "1.5": {
-              "trades": 31,
-              "winRate": 32.3,
-              "totalR": -7.46,
-              "avgR": -0.241,
-              "profitFactor": 0.66,
-              "maxLosingStreak": 7,
-              "maxDrawdownR": 9.32
+              "trades": 899,
+              "winRate": 42,
+              "totalR": 2.76,
+              "avgR": 0.003,
+              "profitFactor": 1.01,
+              "maxLosingStreak": 10,
+              "maxDrawdownR": 33.56
             }
           }
         },
         "SPX-USD-PERP": {
-          "candles": 500,
-          "from": "2026-12-07T13:05:00.000Z",
+          "candles": 13323,
+          "from": "2026-09-30T04:05:00.000Z",
           "byTarget": {
             "1": {
-              "trades": 30,
-              "winRate": 46.7,
-              "totalR": -4.63,
-              "avgR": -0.154,
-              "profitFactor": 0.74,
-              "maxLosingStreak": 4,
-              "maxDrawdownR": 9.7
+              "trades": 937,
+              "winRate": 51.2,
+              "totalR": -55.53,
+              "avgR": -0.059,
+              "profitFactor": 0.89,
+              "maxLosingStreak": 7,
+              "maxDrawdownR": 63.31
             },
             "2": {
-              "trades": 24,
-              "winRate": 33.3,
-              "totalR": -2.19,
-              "avgR": -0.091,
-              "profitFactor": 0.88,
-              "maxLosingStreak": 8,
-              "maxDrawdownR": 9.51
+              "trades": 794,
+              "winRate": 34.9,
+              "totalR": -28.39,
+              "avgR": -0.036,
+              "profitFactor": 0.95,
+              "maxLosingStreak": 12,
+              "maxDrawdownR": 53.65
             },
             "0.5": {
-              "trades": 32,
-              "winRate": 56.3,
-              "totalR": -7.8,
-              "avgR": -0.244,
-              "profitFactor": 0.49,
-              "maxLosingStreak": 4,
-              "maxDrawdownR": 9.47
+              "trades": 1036,
+              "winRate": 66.2,
+              "totalR": -94.44,
+              "avgR": -0.091,
+              "profitFactor": 0.75,
+              "maxLosingStreak": 5,
+              "maxDrawdownR": 97.54
             },
             "0.75": {
-              "trades": 31,
-              "winRate": 51.6,
-              "totalR": -5.7,
-              "avgR": -0.184,
-              "profitFactor": 0.65,
-              "maxLosingStreak": 4,
-              "maxDrawdownR": 9.56
+              "trades": 990,
+              "winRate": 58,
+              "totalR": -68.89,
+              "avgR": -0.07,
+              "profitFactor": 0.85,
+              "maxLosingStreak": 5,
+              "maxDrawdownR": 73.66
             },
             "1.5": {
-              "trades": 28,
-              "winRate": 42.9,
-              "totalR": -0.51,
-              "avgR": -0.018,
-              "profitFactor": 0.97,
-              "maxLosingStreak": 4,
-              "maxDrawdownR": 8.01
+              "trades": 854,
+              "winRate": 41.3,
+              "totalR": -42.66,
+              "avgR": -0.05,
+              "profitFactor": 0.92,
+              "maxLosingStreak": 10,
+              "maxDrawdownR": 70.14
             }
           }
         }
