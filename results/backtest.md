@@ -1,6 +1,6 @@
 # Backtest results
 
-Generated 2026-12-09T06:15:18.945Z. Fees are included, and a candle that touches both the stop and the target counts as a loss.
+Generated 2026-12-09T06:45:19.367Z. Fees are included, and a candle that touches both the stop and the target counts as a loss.
 
 R = the amount risked on a trade. +1R means you made what you risked, and -1R means you lost it.
 
@@ -8,31 +8,31 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 
 | Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
 |---|---|---|---|---|---|---|---|---|
-| BTC-PERP | data: 500 candles from 2026-11-18 | | | | | | | |
+| BTC-PERP | data: 499 candles from 2026-11-18 | | | | | | | |
 | BTC-PERP | 0.5 | 10 | 90% | 0.336 | 3.36 | 4.3 | 1 | 1.02 |
 | BTC-PERP | 0.75 | 10 | 80% | 0.386 | 3.86 | 2.9 | 2 | 2.03 |
 | BTC-PERP | 1 | 10 | 70% | 0.386 | 3.86 | 2.27 | 2 | 2.03 |
 | BTC-PERP | 1.5 | 10 | 60% | 0.486 | 4.86 | 2.2 | 2 | 2.03 |
 | BTC-PERP | 2 | 10 | 40% | 0.186 | 1.86 | 1.31 | 4 | 4.06 |
-| NDX-USD-PERP | data: 500 candles from 2026-11-18 | | | | | | | |
+| NDX-USD-PERP | data: 499 candles from 2026-11-18 | | | | | | | |
 | NDX-USD-PERP | 0.5 | 5 | 80% | 0.19 | 0.95 | 1.94 | 1 | 1.01 |
 | NDX-USD-PERP | 0.75 | 5 | 60% | 0.04 | 0.2 | 1.1 | 2 | 2.02 |
 | NDX-USD-PERP | 1 | 5 | 60% | 0.19 | 0.95 | 1.47 | 2 | 2.02 |
 | NDX-USD-PERP | 1.5 | 5 | 60% | 0.49 | 2.45 | 2.21 | 2 | 2.02 |
 | NDX-USD-PERP | 2 | 5 | 60% | 0.79 | 3.95 | 2.96 | 2 | 2.02 |
-| CL-PERP | data: 500 candles from 2026-11-18 | | | | | | | |
+| CL-PERP | data: 499 candles from 2026-11-18 | | | | | | | |
 | CL-PERP | 0.5 | 9 | 66.7% | -0.008 | -0.07 | 0.98 | 1 | 1.03 |
 | CL-PERP | 0.75 | 9 | 66.7% | 0.159 | 1.43 | 1.47 | 1 | 1.02 |
 | CL-PERP | 1 | 9 | 66.7% | 0.325 | 2.93 | 1.97 | 1 | 1.02 |
 | CL-PERP | 1.5 | 9 | 55.6% | 0.381 | 3.43 | 1.85 | 1 | 1.02 |
 | CL-PERP | 2 | 9 | 44.4% | 0.325 | 2.93 | 1.58 | 3 | 3.03 |
-| GC-PERP | data: 500 candles from 2026-11-18 | | | | | | | |
+| GC-PERP | data: 499 candles from 2026-11-18 | | | | | | | |
 | GC-PERP | 0.5 | 10 | 60% | -0.108 | -1.08 | 0.73 | 2 | 2.55 |
 | GC-PERP | 0.75 | 10 | 50% | -0.133 | -1.33 | 0.74 | 2 | 3.55 |
 | GC-PERP | 1 | 10 | 50% | -0.008 | -0.08 | 0.99 | 2 | 3.05 |
 | GC-PERP | 1.5 | 9 | 44.4% | 0.104 | 0.93 | 1.19 | 2 | 2.05 |
 | GC-PERP | 2 | 9 | 44.4% | 0.326 | 2.93 | 1.58 | 2 | 2.02 |
-| SPX-USD-PERP | data: 500 candles from 2026-11-18 | | | | | | | |
+| SPX-USD-PERP | data: 499 candles from 2026-11-18 | | | | | | | |
 | SPX-USD-PERP | 0.5 | 8 | 87.5% | 0.3 | 2.4 | 3.37 | 1 | 1.01 |
 | SPX-USD-PERP | 0.75 | 8 | 62.5% | 0.081 | 0.65 | 1.21 | 3 | 3.03 |
 | SPX-USD-PERP | 1 | 8 | 62.5% | 0.237 | 1.9 | 1.63 | 3 | 3.03 |
@@ -64,13 +64,48 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 | GC-PERP | data: 500 candles from 2026-12-07 | | | | | | | |
 | GC-PERP | 0.5 | 18 | 50% | -0.289 | -5.2 | 0.44 | 3 | 5.66 |
 | GC-PERP | 0.75 | 17 | 41.2% | -0.319 | -5.42 | 0.48 | 3 | 5.42 |
-| GC-PERP | 1 | 17 | 35.3% | -0.334 | -5.67 | 0.5 | 4 | 5.67 |
+| GC-PERP | 1 | 17 | 35.3% | -0.333 | -5.67 | 0.5 | 4 | 5.67 |
 | GC-PERP | 1.5 | 17 | 35.3% | -0.157 | -2.67 | 0.77 | 4 | 4.36 |
 | GC-PERP | 2 | 16 | 25% | -0.289 | -4.63 | 0.63 | 8 | 8.32 |
 | SPX-USD-PERP | data: 500 candles from 2026-12-07 | | | | | | | |
 | SPX-USD-PERP | 0.5 | 13 | 92.3% | 0.307 | 4 | 4.71 | 1 | 1.08 |
-| SPX-USD-PERP | 0.75 | 12 | 91.7% | 0.53 | 6.36 | 6.9 | 1 | 1.08 |
-| SPX-USD-PERP | 1 | 12 | 83.3% | 0.593 | 7.11 | 4.26 | 1 | 1.1 |
-| SPX-USD-PERP | 1.5 | 12 | 75% | 0.801 | 9.61 | 3.96 | 2 | 2.15 |
-| SPX-USD-PERP | 2 | 12 | 66.7% | 0.926 | 11.11 | 3.59 | 2 | 2.15 |
+| SPX-USD-PERP | 0.75 | 13 | 84.6% | 0.404 | 5.25 | 3.39 | 1 | 1.11 |
+| SPX-USD-PERP | 1 | 13 | 76.9% | 0.461 | 6 | 2.82 | 1 | 1.11 |
+| SPX-USD-PERP | 1.5 | 13 | 69.2% | 0.654 | 8.5 | 2.95 | 2 | 2.15 |
+| SPX-USD-PERP | 2 | 13 | 61.5% | 0.769 | 10 | 2.85 | 2 | 2.15 |
+
+## EMA9+VWAP 5m (5m)
+
+| Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
+|---|---|---|---|---|---|---|---|---|
+| BTC-PERP | data: 500 candles from 2026-12-07 | | | | | | | |
+| BTC-PERP | 0.5 | 37 | 56.8% | -0.219 | -8.09 | 0.53 | 3 | 9.31 |
+| BTC-PERP | 0.75 | 36 | 47.2% | -0.243 | -8.74 | 0.57 | 3 | 10.72 |
+| BTC-PERP | 1 | 35 | 40% | -0.268 | -9.39 | 0.58 | 3 | 9.39 |
+| BTC-PERP | 1.5 | 31 | 35.5% | -0.182 | -5.63 | 0.74 | 6 | 8.32 |
+| BTC-PERP | 2 | 31 | 25.8% | -0.295 | -9.13 | 0.63 | 6 | 11.05 |
+| NDX-USD-PERP | data: 500 candles from 2026-12-07 | | | | | | | |
+| NDX-USD-PERP | 0.5 | 35 | 57.1% | -0.189 | -6.6 | 0.58 | 6 | 10.63 |
+| NDX-USD-PERP | 0.75 | 34 | 52.9% | -0.119 | -4.04 | 0.76 | 6 | 9.41 |
+| NDX-USD-PERP | 1 | 33 | 45.5% | -0.136 | -4.5 | 0.76 | 6 | 10.12 |
+| NDX-USD-PERP | 1.5 | 26 | 34.6% | -0.18 | -4.67 | 0.74 | 6 | 8.83 |
+| NDX-USD-PERP | 2 | 24 | 25% | -0.294 | -7.06 | 0.62 | 8 | 11 |
+| CL-PERP | data: 500 candles from 2026-12-07 | | | | | | | |
+| CL-PERP | 0.5 | 38 | 55.3% | -0.215 | -8.18 | 0.54 | 5 | 11.32 |
+| CL-PERP | 0.75 | 36 | 41.7% | -0.314 | -11.3 | 0.49 | 5 | 15.51 |
+| CL-PERP | 1 | 35 | 40% | -0.244 | -8.53 | 0.61 | 5 | 14.24 |
+| CL-PERP | 1.5 | 32 | 37.5% | -0.103 | -3.3 | 0.84 | 5 | 10.61 |
+| CL-PERP | 2 | 27 | 29.6% | -0.154 | -4.15 | 0.79 | 5 | 10.07 |
+| GC-PERP | data: 500 candles from 2026-12-07 | | | | | | | |
+| GC-PERP | 0.5 | 37 | 62.2% | -0.113 | -4.2 | 0.71 | 3 | 5.87 |
+| GC-PERP | 0.75 | 35 | 51.4% | -0.146 | -5.13 | 0.71 | 3 | 7.58 |
+| GC-PERP | 1 | 32 | 50% | -0.047 | -1.52 | 0.91 | 4 | 5.7 |
+| GC-PERP | 1.5 | 31 | 32.3% | -0.241 | -7.46 | 0.66 | 7 | 9.32 |
+| GC-PERP | 2 | 25 | 20% | -0.447 | -11.17 | 0.47 | 13 | 13.65 |
+| SPX-USD-PERP | data: 500 candles from 2026-12-07 | | | | | | | |
+| SPX-USD-PERP | 0.5 | 32 | 56.3% | -0.244 | -7.8 | 0.49 | 4 | 9.47 |
+| SPX-USD-PERP | 0.75 | 31 | 51.6% | -0.184 | -5.7 | 0.65 | 4 | 9.56 |
+| SPX-USD-PERP | 1 | 30 | 46.7% | -0.154 | -4.63 | 0.74 | 4 | 9.7 |
+| SPX-USD-PERP | 1.5 | 28 | 42.9% | -0.018 | -0.51 | 0.97 | 4 | 8.01 |
+| SPX-USD-PERP | 2 | 24 | 33.3% | -0.091 | -2.19 | 0.88 | 8 | 9.51 |
 
