@@ -284,7 +284,7 @@ async function scanOne(st, markets, prices, fees) {
   const step = INTERVAL_MS[st.interval] || 36e5;
   for (const sym of markets) {
     try {
-      if (prices[sym] && prices[sym].status && prices[sym].status !== "TRADING") {
+      if (prices[sym] && prices[sym].status === "HALT") {
         results.push({ symbol: sym, strategy: st.strategyName, setup: null, reason: `market status ${prices[sym].status}` });
         continue;
       }
