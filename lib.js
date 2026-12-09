@@ -86,8 +86,8 @@ export async function getCandles(symbol, interval = "1h", limit = 200) {
   const { data, source } = await getJson("/klines", { symbol, interval, limit, startTime });
   const rows = Array.isArray(data) ? data : (data.klines || data.candles || data.data || []);
   const candles = rows.map((r) => Array.isArray(r)
-    ? { t: Number(r[0]), o: +r[1], h: +r[2], l: +r[3], c: +r[4], closeT: Number(r[6] ?? r[0] + step) }
-    : { t: Number(r.openTime ?? r.t), o: +r.open, h: +r.high, l: +r.low, c: +r.close, closeT: Number(r.closeTime ?? (Number(r.openTime ?? r.t) + step)) })
+    ? { t: Number(r[0]), o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] || 0, closeT: Number(r[6] ?? r[0] + step) }
+    : { t: Number(r.openTime ?? r.t), o: +r.open, h: +r.high, l: +r.low, c: +r.close, v: +(r.volume ?? 0) || 0, closeT: Number(r.closeTime ?? (Number(r.openTime ?? r.t) + step)) })
     .filter((k) => Number.isFinite(k.c))
     .sort((a, b) => a.t - b.t);
   // drop the still-forming candle
@@ -156,8 +156,40 @@ export function positionSize({ accountSize, riskPercent, entry, stop, maxLeverag
 }
 
 // Looks at closed candles and returns a setup or null.
+// Session VWAP, resetting at 00:00 UTC each day. If Vest sends no volume,
+// every candle is weighted equally (an approximation, flagged in the alert).
+export function vwap(candles) {
+  const hasVol = candles.some((k) => k.v > 0);
+  const out = []; let day = null, pv = 0, vol = 0;
+  for (const k of candles) {
+    const d = Math.floor(k.t / 864e5);
+    if (d !== day) { day = d; pv = 0; vol = 0; }
+    const w = hasVol ? k.v : 1;
+    pv += ((k.h + k.l + k.c) / 3) * w; vol += w;
+    out.push(vol > 0 ? pv / vol : k.c);
+  }
+  out.approx = !hasVol;
+  return out;
+}
+
+// EMA 9 + VWAP: trade with the VWAP side, entering when price crosses back over the 9 EMA.
+function emaVwapSignal(candles, cfg) {
+  const closes = candles.map((k) => k.c);
+  const e = ema(closes, cfg.fastEma || 9);
+  const vw = vwap(candles);
+  const n = candles.length - 1;
+  for (let i = n; i > n - cfg.freshBars; i--) {
+    const crossUp = closes[i] > e[i] && closes[i - 1] <= e[i - 1];
+    const crossDn = closes[i] < e[i] && closes[i - 1] >= e[i - 1];
+    if (crossUp && closes[i] > vw[i] && e[i] > vw[i]) return { dir: "LONG", bar: i, vwapApprox: vw.approx };
+    if (crossDn && closes[i] < vw[i] && e[i] < vw[i]) return { dir: "SHORT", bar: i, vwapApprox: vw.approx };
+  }
+  const side = closes[n] > vw[n] ? "above" : "below";
+  return { dir: null, reason: `no 9 EMA cross on the VWAP side (price ${side} VWAP)` };
+}
+
 export function findSetup(symbol, candles, cfg, livePrice) {
-  const need = cfg.slowEma + cfg.freshBars + 5;
+  const need = (cfg.type === "ema-vwap" ? 30 : cfg.slowEma) + cfg.freshBars + 5;
   if (candles.length < need) return { symbol, setup: null, reason: `only ${candles.length} candles, need ${need}` };
   const closes = candles.map((k) => k.c);
   const fast = ema(closes, cfg.fastEma);
@@ -165,19 +197,25 @@ export function findSetup(symbol, candles, cfg, livePrice) {
   const a = atr(candles, cfg.atrPeriod);
   const n = candles.length - 1;
 
+  let dir = null, crossBar = null, vwapApprox = false;
+  if (cfg.type === "ema-vwap") {
+    const sig = emaVwapSignal(candles, cfg);
+    if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
+    dir = sig.dir; crossBar = sig.bar; vwapApprox = sig.vwapApprox;
+  }
   // most recent crossover within freshBars
-  let dir = null, crossBar = null;
-  for (let i = n; i > n - cfg.freshBars; i--) {
+  for (let i = n; cfg.type !== "ema-vwap" && i > n - cfg.freshBars; i--) {
     const above = fast[i] > slow[i], wasAbove = fast[i - 1] > slow[i - 1];
     if (above && !wasAbove) { dir = "LONG"; crossBar = i; break; }
     if (!above && wasAbove) { dir = "SHORT"; crossBar = i; break; }
   }
   const trend = fast[n] > slow[n] ? "up" : "down";
+  const skipCrossChecks = cfg.type === "ema-vwap";
   if (!dir) return { symbol, setup: null, reason: `no fresh crossover (trend ${trend})` };
   // crossover must still hold on the last closed candle
-  if ((dir === "LONG" && fast[n] <= slow[n]) || (dir === "SHORT" && fast[n] >= slow[n]))
+  if (!skipCrossChecks && ((dir === "LONG" && fast[n] <= slow[n]) || (dir === "SHORT" && fast[n] >= slow[n])))
     return { symbol, setup: null, reason: "crossover reversed" };
-  if (cfg.trendEma) {
+  if (cfg.trendEma && !skipCrossChecks) {
     const tr = ema(closes, cfg.trendEma);
     if (dir === "LONG" && closes[n] <= tr[n]) return { symbol, setup: null, reason: `long cross but price is below the ${cfg.trendEma} EMA` };
     if (dir === "SHORT" && closes[n] >= tr[n]) return { symbol, setup: null, reason: `short cross but price is above the ${cfg.trendEma} EMA` };
@@ -211,8 +249,11 @@ export function findSetup(symbol, candles, cfg, livePrice) {
       ...size,
       signalCandleTime: new Date(candles[crossBar].t).toISOString(),
       signalClosedAt: candles[crossBar].closeT,
-      why: `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart` +
-        (cfg.trendEma ? `, with price on the right side of the ${cfg.trendEma} EMA` : "") +
+      vwapApprox: vwapApprox || undefined,
+      why: (skipCrossChecks
+        ? `Price crossed ${dir === "LONG" ? "back above" : "back below"} the ${cfg.fastEma || 9} EMA while ${dir === "LONG" ? "above" : "below"} VWAP on the ${cfg.interval} chart` + (vwapApprox ? " (VWAP approximated: no volume data)" : "")
+        : `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart` +
+          (cfg.trendEma ? `, with price on the right side of the ${cfg.trendEma} EMA` : "")) +
         `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.` +
         (highVol ? " Volatility is high, so risk is cut." : ""),
     },

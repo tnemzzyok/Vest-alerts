@@ -3,7 +3,7 @@
 // If a candle touches both, it counts as a LOSS (worst case). Fees included.
 // Writes results/backtest.md and results/backtest.json.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { getJson, loadConfig, strategiesFrom, getTakerFees, ema, atr } from "./lib.js";
+import { getJson, loadConfig, strategiesFrom, getTakerFees, ema, atr, vwap } from "./lib.js";
 
 const INTERVAL_MS = { "1m": 6e4, "5m": 3e5, "15m": 9e5, "30m": 18e5, "1h": 36e5, "4h": 144e5, "1d": 864e5 };
 const DAYS = { "5m": 30, "15m": 60, "1h": 365, "4h": 730 };
@@ -21,8 +21,8 @@ async function history(symbol, interval) {
     let added = 0, minT = Infinity;
     for (const r of rows) {
       const k = Array.isArray(r)
-        ? { t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4] }
-        : { t: +(r.openTime ?? r.t), o: +r.open, h: +r.high, l: +r.low, c: +r.close };
+        ? { t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] || 0 }
+        : { t: +(r.openTime ?? r.t), o: +r.open, h: +r.high, l: +r.low, c: +r.close, v: +(r.volume ?? 0) || 0 };
       if (!Number.isFinite(k.c) || k.t + step > Date.now()) continue;
       if (!map.has(k.t)) { map.set(k.t, k); added++; }
       minT = Math.min(minT, k.t);
@@ -35,16 +35,24 @@ async function history(symbol, interval) {
 
 function simulate(candles, st, rr, feeRate) {
   const closes = candles.map((k) => k.c);
-  const fast = ema(closes, st.fastEma), slow = ema(closes, st.slowEma);
+  const isVw = st.type === "ema-vwap";
+  const fast = ema(closes, st.fastEma || 9), slow = isVw ? null : ema(closes, st.slowEma);
+  const vw = isVw ? vwap(candles) : null;
   const trend = st.trendEma ? ema(closes, st.trendEma) : null;
   const a = atr(candles, st.atrPeriod || 14);
   const trades = [];
-  let i = Math.max(st.slowEma, st.trendEma || 0) + 1;
+  let i = Math.max(isVw ? 30 : st.slowEma, st.trendEma || 0) + 1;
   while (i < candles.length - 1) {
-    const up = fast[i] > slow[i] && fast[i - 1] <= slow[i - 1];
-    const dn = fast[i] < slow[i] && fast[i - 1] >= slow[i - 1];
+    let up, dn;
+    if (isVw) {
+      up = closes[i] > fast[i] && closes[i - 1] <= fast[i - 1] && closes[i] > vw[i] && fast[i] > vw[i];
+      dn = closes[i] < fast[i] && closes[i - 1] >= fast[i - 1] && closes[i] < vw[i] && fast[i] < vw[i];
+    } else {
+      up = fast[i] > slow[i] && fast[i - 1] <= slow[i - 1];
+      dn = fast[i] < slow[i] && fast[i - 1] >= slow[i - 1];
+    }
     let dir = up ? 1 : dn ? -1 : 0;
-    if (dir && trend && (dir === 1 ? closes[i] <= trend[i] : closes[i] >= trend[i])) dir = 0;
+    if (dir && !isVw && trend && (dir === 1 ? closes[i] <= trend[i] : closes[i] >= trend[i])) dir = 0;
     if (!dir || !Number.isFinite(a[i])) { i++; continue; }
     const entry = candles[i + 1].o;
     const risk = a[i] * st.stopAtr;

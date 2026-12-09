@@ -46,6 +46,19 @@
       "highVolRiskPercent": 0.1,
       "maxFeeShareOfRisk": 0.25,
       "maxSignalAgeMinutes": 12
+    },
+    {
+      "strategyName": "EMA9+VWAP 5m",
+      "type": "ema-vwap",
+      "interval": "5m",
+      "fastEma": 9,
+      "stopAtr": 1,
+      "rewardRisk": 1.5,
+      "freshBars": 2,
+      "riskPercent": 0.2,
+      "highVolRiskPercent": 0.1,
+      "maxFeeShareOfRisk": 0.25,
+      "maxSignalAgeMinutes": 12
     }
   ]
 }
