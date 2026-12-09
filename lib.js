@@ -400,7 +400,7 @@ function etOffsetMs(t) {
   return off;
 }
 // New York clock: minutes since ET midnight, and trading day (which starts 18:00 ET the evening before)
-function nyClock(t) {
+export function nyClock(t) {
   const et = t + etOffsetMs(t);
   const mins = Math.floor((et % 864e5) / 6e4);
   const tradingDay = Math.floor((et + 6 * 36e5) / 864e5);
@@ -487,8 +487,25 @@ function tjrSignal(candles, cfg) {
   return { dir: null, reason: short.reason.length >= long.reason.length ? short.reason : long.reason };
 }
 
+// ---------- Opening Range Breakout (5-minute ORB) ----------
+// The first 5-minute candle after the 9:30 New York open sets the direction:
+// green -> long, red -> short (doji skipped). Enter at the open of the next candle,
+// stop at the other end of that first candle, target `rewardRisk` R or exit at the close.
+function orbSignal(candles, cfg) {
+  const n = candles.length - 1;
+  const clk = candles.map((k) => nyClock(k.t));
+  const today = clk[n].tradingDay;
+  const first = clk.findIndex((x, i) => x.tradingDay === today && x.mins === 9 * 60 + 30);
+  if (first < 0) return { dir: null, reason: "waiting for the 9:30 New York open" };
+  const s = first; // signal candle = the 9:30-9:35 candle
+  if (n - s >= cfg.freshBars || n < s) return { dir: null, reason: "today's opening range trade has already been sent" };
+  const k = candles[s], range = k.h - k.l;
+  if (!(range > 0) || Math.abs(k.c - k.o) < 0.1 * range) return { dir: null, reason: "opening candle was a doji — no trade today" };
+  return k.c > k.o ? { dir: "LONG", bar: s, stop: k.l } : { dir: "SHORT", bar: s, stop: k.h };
+}
+
 export function findSetup(symbol, candles, cfg, livePrice) {
-  const need = (cfg.type === "tjr" ? 300 : cfg.type === "ha-doji" || cfg.type === "donchian" ? (cfg.trendEma || 100) : cfg.type ? 30 : cfg.slowEma) + cfg.freshBars + 5;
+  const need = (cfg.type === "orb" ? 2 : cfg.type === "tjr" ? 300 : cfg.type === "ha-doji" || cfg.type === "donchian" ? (cfg.trendEma || 100) : cfg.type ? 30 : cfg.slowEma) + cfg.freshBars + 5;
   if (candles.length < need) return { symbol, setup: null, reason: `only ${candles.length} candles, need ${need}` };
   const closes = candles.map((k) => k.c);
   const fast = ema(closes, cfg.fastEma);
@@ -498,7 +515,11 @@ export function findSetup(symbol, candles, cfg, livePrice) {
 
   let dir = null, crossBar = null, vwapApprox = false, fixedStop = null, slcInfo = null, fixedTarget = null;
   let tjrInfo = null;
-  if (cfg.type === "tjr") {
+  if (cfg.type === "orb") {
+    const sig = orbSignal(candles, cfg);
+    if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
+    dir = sig.dir; crossBar = sig.bar; fixedStop = sig.stop;
+  } else if (cfg.type === "tjr") {
     const sig = tjrSignal(candles, cfg);
     if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
     dir = sig.dir; crossBar = sig.bar; fixedStop = sig.stop; tjrInfo = sig;
@@ -582,7 +603,9 @@ export function findSetup(symbol, candles, cfg, livePrice) {
       signalCandleTime: new Date(candles[crossBar].t).toISOString(),
       signalClosedAt: candles[crossBar].closeT,
       vwapApprox: vwapApprox || undefined,
-      why: (cfg.type === "tjr"
+      why: (cfg.type === "orb"
+        ? `Opening range breakout: the first 5-minute candle after the New York open closed ${dir === "LONG" ? "green" : "red"}. Stop at its ${dir === "LONG" ? "low" : "high"}; target ${cfg.rewardRisk}R or close the trade at 4 pm New York.`
+        : cfg.type === "tjr"
         ? `TJR model: ${tjrInfo.detail}, entered on the rejection. Stop past the sweep; target ${fixedTarget !== null ? "the next session/day " + (dir === "LONG" ? "high" : "low") : cfg.rewardRisk + "R"}.`
         : cfg.type === "donchian"
         ? `Daily close ${dir === "LONG" ? "above the highest high" : "below the lowest low"} of the last ${cfg.breakout || 20} days, with the ${cfg.trendEma || 100}-day trend agreeing. Stop ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`
@@ -596,7 +619,7 @@ export function findSetup(symbol, candles, cfg, livePrice) {
         ? `Price crossed ${dir === "LONG" ? "back above" : "back below"} the ${cfg.fastEma || 9} EMA while ${dir === "LONG" ? "above" : "below"} VWAP on the ${cfg.interval} chart` + (vwapApprox ? " (VWAP approximated: no volume data)" : "")
         : `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart` +
           (cfg.trendEma ? `, with price on the right side of the ${cfg.trendEma} EMA` : "")) +
-        (["slc", "po3", "ha-doji", "donchian", "tjr"].includes(cfg.type) ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
+        (["slc", "po3", "ha-doji", "donchian", "tjr", "orb"].includes(cfg.type) ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
         (highVol ? " Volatility is high, so risk is cut." : ""),
     },
   };

@@ -143,6 +143,19 @@
       "highVolRiskPercent": 0.2,
       "maxFeeShareOfRisk": 0.25,
       "maxSignalAgeMinutes": 12
+    },
+    {
+      "strategyName": "ORB 5m",
+      "type": "orb",
+      "enabled": false,
+      "interval": "5m",
+      "candleCount": 120,
+      "rewardRisk": 10,
+      "freshBars": 2,
+      "riskPercent": 0.4,
+      "highVolRiskPercent": 0.4,
+      "maxFeeShareOfRisk": 0.5,
+      "maxSignalAgeMinutes": 12
     }
   ],
   "backtestSource": "yahoo"
