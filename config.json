@@ -125,6 +125,25 @@
       "highVolRiskPercent": 0.2,
       "maxFeeShareOfRisk": 0.25,
       "maxSignalAgeMinutes": 1440
+    },
+    {
+      "strategyName": "TJR Model 5m",
+      "type": "tjr",
+      "enabled": false,
+      "interval": "5m",
+      "candleCount": 500,
+      "markets": [
+        "SPX-USD-PERP",
+        "NDX-USD-PERP"
+      ],
+      "stopBuffer": 0.0002,
+      "minRewardRisk": 1,
+      "rewardRisk": 2,
+      "freshBars": 2,
+      "riskPercent": 0.4,
+      "highVolRiskPercent": 0.2,
+      "maxFeeShareOfRisk": 0.25,
+      "maxSignalAgeMinutes": 12
     }
   ],
   "backtestSource": "yahoo"

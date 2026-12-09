@@ -103,12 +103,16 @@ function simulateSlc(candles, st, rr, feeRate) {
 // rr = "liq" uses the previous hour's extreme as target; a number uses a fixed R target.
 function simulatePo3(candles, st, rr, feeRate) {
   const trades = [];
-  const W = st.type === "ha-doji" ? 160 : st.type === "donchian" ? 130 : 130;
+  const W = st.type === "tjr" ? 500 : st.type === "ha-doji" ? 160 : 130;
+  const tradedDays = new Set();
   let i = W;
   while (i < candles.length - 1) {
     const cfg = { ...st, freshBars: 1, targetMode: rr === "liq" ? "liquidity" : "fixedR", rewardRisk: rr === "liq" ? 2 : rr, minRewardRisk: rr === "liq" ? st.minRewardRisk : 0 };
+    const dayKey = Math.floor(candles[i].t / 864e5);
+    if (st.type === "tjr" && tradedDays.has(dayKey)) { i++; continue; }
     const r = findSetup("X", candles.slice(i - W + 1, i + 1), cfg);
     if (!r.setup) { i++; continue; }
+    if (st.type === "tjr") tradedDays.add(dayKey);
     const dir = r.setup.direction === "LONG" ? 1 : -1;
     const entry = candles[i].c, stop = r.setup.stopLoss, target = r.setup.takeProfit;
     const risk = Math.abs(entry - stop);
@@ -126,7 +130,7 @@ function simulatePo3(candles, st, rr, feeRate) {
 }
 
 function simulate(candles, st, rr, feeRate) {
-  if (st.type === "po3" || st.type === "ha-doji" || st.type === "donchian") return simulatePo3(candles, st, rr, feeRate);
+  if (["po3", "ha-doji", "donchian", "tjr"].includes(st.type)) return simulatePo3(candles, st, rr, feeRate);
   if (st.type === "slc") return simulateSlc(candles, st, rr, feeRate);
   const closes = candles.map((k) => k.c);
   const isVw = st.type === "ema-vwap";
@@ -203,7 +207,7 @@ for (const st of strategiesFrom({ ...cfg, strategies: (cfg.strategies || [{}]).m
     catch (e) { md.push(`| ${sym} | error: ${e.message} | | | | | | | |`); continue; }
     block.markets[sym] = { candles: candles.length, from: candles[0] && new Date(candles[0].t).toISOString(), byTarget: {} };
     md.push(`| ${sym} | data: ${candles.length} candles from ${candles[0] ? new Date(candles[0].t).toISOString().slice(0, 10) : "-"} | | | | | | | |`);
-    for (const rr of (st.type === "po3" ? ["liq", ...RR_GRID] : st.type === "donchian" ? [1, 2, 3, 4] : RR_GRID)) {
+    for (const rr of (st.type === "po3" || st.type === "tjr" ? ["liq", ...RR_GRID] : st.type === "donchian" ? [1, 2, 3, 4] : RR_GRID)) {
       const s = stats(simulate(candles, st, rr, fees[sym] || 0));
       block.markets[sym].byTarget[rr] = s;
       md.push(`| ${sym} | ${rr} | ${s.trades} | ${s.winRate ?? "-"}% | ${s.avgR ?? "-"} | ${s.totalR ?? "-"} | ${s.profitFactor ?? "-"} | ${s.maxLosingStreak ?? "-"} | ${s.maxDrawdownR ?? "-"} |`);

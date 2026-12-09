@@ -385,8 +385,110 @@ function donchianSignal(candles, cfg) {
   return { dir: null, reason: `no new ${cfg.breakout || 20}-day breakout in the direction of the ${cfg.trendEma || 100}-day trend` };
 }
 
+// ---------- TJR model (liquidity sweep -> 5m break of structure / inverse FVG ->
+// pullback into equilibrium or FVG -> entry; New York 9:30-10:30 only) ----------
+const _etCache = new Map();
+function etOffsetMs(t) {
+  const hourKey = Math.floor(t / 36e5);
+  if (_etCache.has(hourKey)) return _etCache.get(hourKey);
+  const d = new Date(hourKey * 36e5);
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(d).map((x) => [x.type, x.value]));
+  const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+  const off = asUtc - d.getTime();
+  _etCache.set(hourKey, off);
+  return off;
+}
+// New York clock: minutes since ET midnight, and trading day (which starts 18:00 ET the evening before)
+function nyClock(t) {
+  const et = t + etOffsetMs(t);
+  const mins = Math.floor((et % 864e5) / 6e4);
+  const tradingDay = Math.floor((et + 6 * 36e5) / 864e5);
+  return { mins, tradingDay };
+}
+
+// Core logic written for a SHORT; longs reuse it on a price-flipped copy of the candles.
+function tjrShort(c, clk, cfg) {
+  const n = c.length - 1, today = clk[n].tradingDay;
+  const T = (h, m) => h * 60 + m;
+  const inDay = (i, d) => clk[i].tradingDay === d;
+  const asia = [], london = [], prev = [], pre = [], sess = [];
+  for (let i = 0; i <= n; i++) {
+    const { mins } = clk[i];
+    if (inDay(i, today - 1)) prev.push(i);
+    if (!inDay(i, today)) continue;
+    if (mins >= T(18, 0) || mins < T(3, 0)) asia.push(i);
+    else if (mins < T(8, 30)) london.push(i);
+    if (mins >= T(8, 30) && mins <= T(11, 0)) sess.push(i); else if (mins < T(8, 30) || mins >= T(18, 0)) pre.push(i);
+  }
+  if (prev.length < 50 || !asia.length || !london.length || sess.length < 3) return { reason: "not enough session data yet" };
+  const hi = (ix) => Math.max(...ix.map((i) => c[i].h)), lo = (ix) => Math.min(...ix.map((i) => c[i].l));
+  // key highs that were still untouched going into New York
+  const levels = [
+    { name: "previous day high", p: hi(prev), after: [...asia, ...london] },
+    { name: "Asia high", p: hi(asia), after: london },
+    { name: "London high", p: hi(london), after: [] },
+  ].filter((L) => !L.after.length || hi(L.after) <= L.p);
+  const lowsAll = [
+    { name: "previous day low", p: lo(prev) }, { name: "Asia low", p: lo(asia) }, { name: "London low", p: lo(london) },
+  ];
+  // sweep: the session's highest point so far pushed through an untouched key high
+  let m = sess[0];
+  for (const i of sess) if (c[i].h > c[m].h) m = i;
+  const swept = levels.filter((L) => c[m].h > L.p);
+  if (!swept.length) return { reason: "no liquidity sweep of a key high/low yet" };
+  if (m >= n - 1) return { reason: "sweep still forming" };
+  // confirmation: 5m close below the last swing low before the sweep (break of structure)
+  // or close below a bullish fair value gap from the leg up (inverse FVG)
+  let swingLow = null;
+  for (let j = m - 1; j > sess[0]; j--) if (c[j].l < c[j - 1].l && c[j].l <= c[j + 1].l) { swingLow = c[j].l; break; }
+  let gapBottom = null;
+  for (let j = m; j >= sess[0] + 2; j--) if (c[j].l > c[j - 2].h) { gapBottom = c[j - 2].h; break; }
+  let b = null, how = null;
+  for (let j = m + 1; j <= n; j++) {
+    if (swingLow !== null && c[j].c < swingLow) { b = j; how = "break of structure"; break; }
+    if (gapBottom !== null && c[j].c < gapBottom) { b = j; how = "inverse fair value gap"; break; }
+  }
+  if (b === null) return { reason: `swept the ${swept[0].name}, waiting for a 5m break of structure or inverse FVG` };
+  // invalidated if price went back above the sweep
+  for (let j = m + 1; j <= n; j++) if (c[j].h > c[m].h) return { reason: "price went back above the sweep — idea invalid" };
+  // continuation: pullback into equilibrium of the new leg or a bearish FVG, then a bearish close
+  for (let s = n; s > n - cfg.freshBars && s > b; s--) {
+    if (clk[s].mins < T(9, 30) || clk[s].mins > T(10, 30)) continue;
+    const legLow = Math.min(...c.slice(m, s).map((k) => k.l));
+    const eq = (c[m].h + legLow) / 2;
+    let fvgLow = null;
+    for (let j = s - 1; j >= m + 2; j--) if (c[j].h < c[j - 2].l) { fvgLow = c[j].h; break; }
+    const k = c[s];
+    const tapEq = k.h >= eq && k.c < eq;
+    const tapGap = fvgLow !== null && k.h >= fvgLow && k.c < fvgLow;
+    if (k.c < k.o && (tapEq || tapGap)) {
+      const stop = c[m].h * (1 + (cfg.stopBuffer || 0.0002));
+      const risk = stop - k.c;
+      const targets = lowsAll.map((L) => L.p).concat([legLow]).filter((p) => k.c - p >= risk * (cfg.minRewardRisk || 1)).sort((a, z) => z - a);
+      return { dir: "SHORT", bar: s, stop, target: targets.length ? targets[0] : null,
+        detail: `swept the ${swept.map((x) => x.name).join(" + ")}, 5m ${how}, pulled back into ${tapGap ? "a fair value gap" : "equilibrium"}` };
+    }
+  }
+  return { reason: `setup building (${how} after sweeping the ${swept[0].name}); waiting for the pullback entry` };
+}
+
+function tjrSignal(candles, cfg) {
+  const n = candles.length - 1;
+  const clk = candles.map((k) => nyClock(k.t));
+  const now = clk[n].mins;
+  if (now < 9 * 60 + 30 || now > 10 * 60 + 30) return { dir: null, reason: "outside the 9:30–10:30 New York window" };
+  const short = tjrShort(candles, clk, cfg);
+  if (short.dir) return short;
+  const flipped = candles.map((k) => ({ ...k, o: -k.o, c: -k.c, h: -k.l, l: -k.h }));
+  const long = tjrShort(flipped, clk, cfg);
+  if (long.dir) return { ...long, dir: "LONG", stop: -long.stop, target: long.target === null ? null : -long.target,
+    detail: long.detail.replace(/high/g, "LOWX").replace(/low/g, "high").replace(/LOWX/g, "low").replace("bearish", "bullish") };
+  return { dir: null, reason: short.reason.length >= long.reason.length ? short.reason : long.reason };
+}
+
 export function findSetup(symbol, candles, cfg, livePrice) {
-  const need = (cfg.type === "ha-doji" || cfg.type === "donchian" ? (cfg.trendEma || 100) : cfg.type ? 30 : cfg.slowEma) + cfg.freshBars + 5;
+  const need = (cfg.type === "tjr" ? 300 : cfg.type === "ha-doji" || cfg.type === "donchian" ? (cfg.trendEma || 100) : cfg.type ? 30 : cfg.slowEma) + cfg.freshBars + 5;
   if (candles.length < need) return { symbol, setup: null, reason: `only ${candles.length} candles, need ${need}` };
   const closes = candles.map((k) => k.c);
   const fast = ema(closes, cfg.fastEma);
@@ -395,7 +497,13 @@ export function findSetup(symbol, candles, cfg, livePrice) {
   const n = candles.length - 1;
 
   let dir = null, crossBar = null, vwapApprox = false, fixedStop = null, slcInfo = null, fixedTarget = null;
-  if (cfg.type === "donchian") {
+  let tjrInfo = null;
+  if (cfg.type === "tjr") {
+    const sig = tjrSignal(candles, cfg);
+    if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
+    dir = sig.dir; crossBar = sig.bar; fixedStop = sig.stop; tjrInfo = sig;
+    if (sig.target !== null) fixedTarget = sig.target;
+  } else if (cfg.type === "donchian") {
     const sig = donchianSignal(candles, cfg);
     if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
     dir = sig.dir; crossBar = sig.bar;
@@ -474,7 +582,9 @@ export function findSetup(symbol, candles, cfg, livePrice) {
       signalCandleTime: new Date(candles[crossBar].t).toISOString(),
       signalClosedAt: candles[crossBar].closeT,
       vwapApprox: vwapApprox || undefined,
-      why: (cfg.type === "donchian"
+      why: (cfg.type === "tjr"
+        ? `TJR model: ${tjrInfo.detail}, entered on the rejection. Stop past the sweep; target ${fixedTarget !== null ? "the next session/day " + (dir === "LONG" ? "high" : "low") : cfg.rewardRisk + "R"}.`
+        : cfg.type === "donchian"
         ? `Daily close ${dir === "LONG" ? "above the highest high" : "below the lowest low"} of the last ${cfg.breakout || 20} days, with the ${cfg.trendEma || 100}-day trend agreeing. Stop ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`
         : cfg.type === "ha-doji"
         ? `Heikin Ashi ${cfg.interval}: price ${dir === "LONG" ? "above" : "below"} the 100 EMA, a clean pullback of 2+ candles, then a large doji closed. Stop just past the doji; target ${cfg.rewardRisk}:1.`
@@ -486,7 +596,7 @@ export function findSetup(symbol, candles, cfg, livePrice) {
         ? `Price crossed ${dir === "LONG" ? "back above" : "back below"} the ${cfg.fastEma || 9} EMA while ${dir === "LONG" ? "above" : "below"} VWAP on the ${cfg.interval} chart` + (vwapApprox ? " (VWAP approximated: no volume data)" : "")
         : `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart` +
           (cfg.trendEma ? `, with price on the right side of the ${cfg.trendEma} EMA` : "")) +
-        (["slc", "po3", "ha-doji", "donchian"].includes(cfg.type) ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
+        (["slc", "po3", "ha-doji", "donchian", "tjr"].includes(cfg.type) ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
         (highVol ? " Volatility is high, so risk is cut." : ""),
     },
   };
@@ -520,7 +630,7 @@ async function scanOne(st, markets, prices, fees) {
         results.push({ symbol: sym, strategy: st.strategyName, setup: null, reason: `market status ${prices[sym].status}` });
         continue;
       }
-      const { candles, source } = await getCandles(sym, st.interval, 200);
+      const { candles, source } = await getCandles(sym, st.interval, st.candleCount || 200);
       const last = candles[candles.length - 1];
       if (!last || Date.now() - last.closeT > step * 3) {
         results.push({ symbol: sym, strategy: st.strategyName, setup: null, reason: `candle data is stale (latest ${last ? new Date(last.closeT).toISOString() : "none"} from ${source}) — skipped` });
