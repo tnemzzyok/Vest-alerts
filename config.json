@@ -147,7 +147,7 @@
     {
       "strategyName": "ORB 5m",
       "type": "orb",
-      "enabled": false,
+      "enabled": true,
       "interval": "5m",
       "candleCount": 120,
       "rewardRisk": 10,
