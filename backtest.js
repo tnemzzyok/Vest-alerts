@@ -103,10 +103,10 @@ function simulateSlc(candles, st, rr, feeRate) {
 // rr = "liq" uses the previous hour's extreme as target; a number uses a fixed R target.
 function simulatePo3(candles, st, rr, feeRate) {
   const trades = [];
-  const W = 130;
+  const W = st.type === "ha-doji" ? 160 : 130;
   let i = W;
   while (i < candles.length - 1) {
-    const cfg = { ...st, freshBars: 1, targetMode: rr === "liq" ? "liquidity" : "fixedR", rewardRisk: rr === "liq" ? 2 : rr };
+    const cfg = { ...st, freshBars: 1, targetMode: rr === "liq" ? "liquidity" : "fixedR", rewardRisk: rr === "liq" ? 2 : rr, minRewardRisk: rr === "liq" ? st.minRewardRisk : 0 };
     const r = findSetup("X", candles.slice(i - W + 1, i + 1), cfg);
     if (!r.setup) { i++; continue; }
     const dir = r.setup.direction === "LONG" ? 1 : -1;
@@ -126,7 +126,7 @@ function simulatePo3(candles, st, rr, feeRate) {
 }
 
 function simulate(candles, st, rr, feeRate) {
-  if (st.type === "po3") return simulatePo3(candles, st, rr, feeRate);
+  if (st.type === "po3" || st.type === "ha-doji") return simulatePo3(candles, st, rr, feeRate);
   if (st.type === "slc") return simulateSlc(candles, st, rr, feeRate);
   const closes = candles.map((k) => k.c);
   const isVw = st.type === "ema-vwap";

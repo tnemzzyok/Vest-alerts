@@ -319,8 +319,54 @@ function po3Signal(candles, cfg) {
   return { dir: null, reason: "no manipulation + inverse FVG this hour yet" };
 }
 
+// ---------- Heikin Ashi + 100 EMA + doji (blissdgl_) ----------
+export function heikinAshi(candles) {
+  const out = [];
+  candles.forEach((k, i) => {
+    const c = (k.o + k.h + k.l + k.c) / 4;
+    const o = i === 0 ? (k.o + k.c) / 2 : (out[i - 1].o + out[i - 1].c) / 2;
+    out.push({ t: k.t, o, c, h: Math.max(k.h, o, c), l: Math.min(k.l, o, c) });
+  });
+  return out;
+}
+
+// 1) Trend: candles above the 100 EMA = buys only, below = sells only.
+// 2) Clean pullback: at least 2 opposite-colour Heikin Ashi candles with no wick on the
+//    pullback side (no top wick on red candles before a buy; no bottom wick on green before a sell).
+// 3) Entry: a "high volume" doji closes — small body, wicks both sides, and a bigger range than
+//    at least one of the two candles before it. Stop just past the doji; target 1:1.
+function haDojiSignal(candles, cfg) {
+  const ha = heikinAshi(candles);
+  const e = ema(candles.map((k) => k.c), cfg.trendEma || 100);
+  const n = candles.length - 1;
+  const tol = (x) => Math.abs(x) * 1e-6;
+  for (let i = n; i > n - cfg.freshBars; i--) {
+    const d = ha[i], range = d.h - d.l, body = Math.abs(d.c - d.o);
+    if (!(range > 0) || !Number.isFinite(e[i])) continue;
+    const upper = d.h - Math.max(d.o, d.c), lower = Math.min(d.o, d.c) - d.l;
+    const isDoji = body <= (cfg.dojiBody || 0.3) * range && upper > 0.15 * range && lower > 0.15 * range;
+    const bigger = range > ha[i - 1].h - ha[i - 1].l || range > ha[i - 2].h - ha[i - 2].l;
+    if (!isDoji || !bigger) continue;
+    const trendUp = candles[i].c > e[i] && d.l > e[i] * 0 && ha[i - 1].c > e[i - 1];
+    const trendDn = candles[i].c < e[i] && ha[i - 1].c < e[i - 1];
+    // count clean pullback candles just before the doji
+    let cleanRed = 0, cleanGreen = 0;
+    for (let j = i - 1; j >= 0; j--) {
+      const k = ha[j];
+      if (k.c < k.o && k.h - k.o <= tol(k.o)) cleanRed++; else break;
+    }
+    for (let j = i - 1; j >= 0; j--) {
+      const k = ha[j];
+      if (k.c > k.o && k.o - k.l <= tol(k.o)) cleanGreen++; else break;
+    }
+    if (trendUp && cleanRed >= 2) return { dir: "LONG", bar: i, stop: d.l - range * 0.05, pullback: cleanRed };
+    if (trendDn && cleanGreen >= 2) return { dir: "SHORT", bar: i, stop: d.h + range * 0.05, pullback: cleanGreen };
+  }
+  return { dir: null, reason: "no clean pullback + big doji on the right side of the 100 EMA" };
+}
+
 export function findSetup(symbol, candles, cfg, livePrice) {
-  const need = (cfg.type ? 30 : cfg.slowEma) + cfg.freshBars + 5;
+  const need = (cfg.type === "ha-doji" ? (cfg.trendEma || 100) : cfg.type ? 30 : cfg.slowEma) + cfg.freshBars + 5;
   if (candles.length < need) return { symbol, setup: null, reason: `only ${candles.length} candles, need ${need}` };
   const closes = candles.map((k) => k.c);
   const fast = ema(closes, cfg.fastEma);
@@ -329,7 +375,11 @@ export function findSetup(symbol, candles, cfg, livePrice) {
   const n = candles.length - 1;
 
   let dir = null, crossBar = null, vwapApprox = false, fixedStop = null, slcInfo = null, fixedTarget = null;
-  if (cfg.type === "po3") {
+  if (cfg.type === "ha-doji") {
+    const sig = haDojiSignal(candles, cfg);
+    if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
+    dir = sig.dir; crossBar = sig.bar; fixedStop = sig.stop;
+  } else if (cfg.type === "po3") {
     const sig = po3Signal(candles, cfg);
     if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
     dir = sig.dir; crossBar = sig.bar; fixedStop = sig.stop;
@@ -400,7 +450,9 @@ export function findSetup(symbol, candles, cfg, livePrice) {
       signalCandleTime: new Date(candles[crossBar].t).toISOString(),
       signalClosedAt: candles[crossBar].closeT,
       vwapApprox: vwapApprox || undefined,
-      why: (cfg.type === "po3"
+      why: (cfg.type === "ha-doji"
+        ? `Heikin Ashi ${cfg.interval}: price ${dir === "LONG" ? "above" : "below"} the 100 EMA, a clean pullback of 2+ candles, then a large doji closed. Stop just past the doji; target ${cfg.rewardRisk}:1.`
+        : cfg.type === "po3"
         ? `PO3: price ranged after the hour opened, swept ${dir === "LONG" ? "below" : "above"} that range to make the hourly wick, then closed back through a fair value gap (inverse FVG) on the ${cfg.interval} chart. Stop past the wick; target ${fixedTarget !== null ? "the previous hour's " + (dir === "LONG" ? "high" : "low") : cfg.rewardRisk + "R"}.`
         : cfg.type === "slc"
         ? `4h structure is ${slcInfo.trend}; price tapped a fresh ${slcInfo.zone.type} zone (${round(slcInfo.zone.lo, dp)}–${round(slcInfo.zone.hi, dp)}) on the ${cfg.interval} chart and closed back out of it. Stop is just past the zone, target ${cfg.rewardRisk}R.`
@@ -408,7 +460,7 @@ export function findSetup(symbol, candles, cfg, livePrice) {
         ? `Price crossed ${dir === "LONG" ? "back above" : "back below"} the ${cfg.fastEma || 9} EMA while ${dir === "LONG" ? "above" : "below"} VWAP on the ${cfg.interval} chart` + (vwapApprox ? " (VWAP approximated: no volume data)" : "")
         : `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart` +
           (cfg.trendEma ? `, with price on the right side of the ${cfg.trendEma} EMA` : "")) +
-        ((cfg.type === "slc" || cfg.type === "po3") ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
+        (["slc", "po3", "ha-doji"].includes(cfg.type) ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
         (highVol ? " Volatility is high, so risk is cut." : ""),
     },
   };

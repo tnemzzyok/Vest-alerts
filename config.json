@@ -96,6 +96,20 @@
       "highVolRiskPercent": 0.1,
       "maxFeeShareOfRisk": 0.25,
       "maxSignalAgeMinutes": 6
+    },
+    {
+      "strategyName": "HA Doji 1m",
+      "type": "ha-doji",
+      "enabled": false,
+      "interval": "1m",
+      "trendEma": 100,
+      "dojiBody": 0.3,
+      "rewardRisk": 1,
+      "freshBars": 3,
+      "riskPercent": 0.2,
+      "highVolRiskPercent": 0.1,
+      "maxFeeShareOfRisk": 0.25,
+      "maxSignalAgeMinutes": 6
     }
   ],
   "backtestSource": "yahoo"
