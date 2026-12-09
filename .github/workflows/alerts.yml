@@ -1,8 +1,7 @@
 name: Vest alerts
 on:
-  # Alerts switched OFF (backtest showed no reliable edge). To turn back on, restore:
-  # schedule:
-  #   - cron: "*/5 * * * *"
+  schedule:
+    - cron: "*/5 * * * *"   # every 5 minutes (GitHub may run a few minutes late)
   workflow_dispatch:
     inputs:
       test:
