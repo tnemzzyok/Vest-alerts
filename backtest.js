@@ -3,7 +3,7 @@
 // If a candle touches both, it counts as a LOSS (worst case). Fees included.
 // Writes results/backtest.md and results/backtest.json.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { getJson, loadConfig, strategiesFrom, getTakerFees, ema, atr, vwap } from "./lib.js";
+import { getJson, loadConfig, strategiesFrom, getTakerFees, ema, atr, vwap, findSetup } from "./lib.js";
 
 const INTERVAL_MS = { "1m": 6e4, "5m": 3e5, "15m": 9e5, "30m": 18e5, "1h": 36e5, "4h": 144e5, "1d": 864e5 };
 const DAYS = { "5m": 30, "15m": 60, "1h": 365, "4h": 730 };
@@ -58,7 +58,49 @@ async function history(symbol, interval) {
   return [...map.values()].filter((k) => k.t >= oldest).sort((a, b) => a.t - b.t);
 }
 
+// Build higher-timeframe candles (e.g. 4h) out of lower-timeframe ones.
+function aggregate(candles, ms) {
+  const out = [];
+  for (const k of candles) {
+    const t = Math.floor(k.t / ms) * ms;
+    const last = out[out.length - 1];
+    if (last && last.t === t) { last.h = Math.max(last.h, k.h); last.l = Math.min(last.l, k.l); last.c = k.c; last.v += k.v || 0; }
+    else out.push({ t, o: k.o, h: k.h, l: k.l, c: k.c, v: k.v || 0, closeT: t + ms });
+  }
+  return out;
+}
+
+function simulateSlc(candles, st, rr, feeRate) {
+  const htfAll = aggregate(candles, INTERVAL_MS[st.htfInterval || "4h"]);
+  const trades = [];
+  const W = 300;
+  let i = W, h = 0;
+  while (i < candles.length - 1) {
+    const now = candles[i].t + INTERVAL_MS[st.interval];
+    while (h < htfAll.length && htfAll[h].closeT <= now) h++;
+    const htf = htfAll.slice(Math.max(0, h - 120), h); // only finished 4h candles
+    const r = findSetup("X", candles.slice(i - W + 1, i + 1), { ...st, freshBars: 1, rewardRisk: rr, _htf: htf });
+    if (!r.setup) { i++; continue; }
+    const dir = r.setup.direction === "LONG" ? 1 : -1;
+    const entry = candles[i].c, stop = r.setup.stopLoss;
+    const risk = Math.abs(entry - stop);
+    if (!(risk > 0)) { i++; continue; }
+    const target = entry + dir * risk * rr;
+    let outcome = null, j = i + 1;
+    for (; j < candles.length; j++) {
+      const k = candles[j];
+      if (dir === 1 ? k.l <= stop : k.h >= stop) { outcome = -1; break; }
+      if (dir === 1 ? k.h >= target : k.l <= target) { outcome = rr; break; }
+    }
+    if (outcome === null) break;
+    trades.push({ t: candles[i].t, dir, r: outcome - (2 * entry * feeRate) / risk, win: outcome > 0 });
+    i = j + 1;
+  }
+  return trades;
+}
+
 function simulate(candles, st, rr, feeRate) {
+  if (st.type === "slc") return simulateSlc(candles, st, rr, feeRate);
   const closes = candles.map((k) => k.c);
   const isVw = st.type === "ema-vwap";
   const fast = ema(closes, st.fastEma || 9), slow = isVw ? null : ema(closes, st.slowEma);

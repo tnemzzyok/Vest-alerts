@@ -188,8 +188,84 @@ function emaVwapSignal(candles, cfg) {
   return { dir: null, reason: `no 9 EMA cross on the VWAP side (price ${side} VWAP)` };
 }
 
+// ---------- SLC: Structure, Level, Confirmation (CY Forex, Part 1) ----------
+// Swing highs/lows: a bar whose high (low) is the highest (lowest) of `k` bars each side.
+export function swings(candles, k = 2) {
+  const highs = [], lows = [];
+  for (let i = k; i < candles.length - k; i++) {
+    let hi = true, lo = true;
+    for (let j = i - k; j <= i + k; j++) {
+      if (j === i) continue;
+      if (candles[j].h >= candles[i].h) hi = false;
+      if (candles[j].l <= candles[i].l) lo = false;
+    }
+    if (hi) highs.push({ i, p: candles[i].h });
+    if (lo) lows.push({ i, p: candles[i].l });
+  }
+  return { highs, lows };
+}
+
+// S: higher-timeframe structure. Up = higher high + higher low; down = lower high + lower low.
+export function structure(htf) {
+  const { highs, lows } = swings(htf, 2);
+  if (highs.length < 2 || lows.length < 2) return "none";
+  const [h1, h2] = highs.slice(-2), [l1, l2] = lows.slice(-2);
+  if (h2.p > h1.p && l2.p > l1.p) return "up";
+  if (h2.p < h1.p && l2.p < l1.p) return "down";
+  return "range";
+}
+
+// L: supply/demand zones. A demand zone is the last down/small candle before a strong
+// up move (>= impulseAtr x ATR over 3 candles that closes above that candle's high).
+// Supply is the mirror. Zones die once price closes through their far edge.
+export function zones(candles, a, cfg) {
+  const out = [];
+  const look = cfg.zoneLookback || 150, imp = cfg.impulseAtr || 2;
+  const start = Math.max(1, candles.length - look);
+  for (let i = start; i < candles.length - 3; i++) {
+    const b = candles[i], at = a[i];
+    if (!Number.isFinite(at)) continue;
+    const next = candles.slice(i + 1, i + 4);
+    const upMove = Math.max(...next.map((k) => k.h)) - b.h;
+    const dnMove = b.l - Math.min(...next.map((k) => k.l));
+    if (upMove >= imp * at && next.some((k) => k.c > b.h)) out.push({ type: "demand", lo: b.l, hi: Math.max(b.o, b.c), i });
+    if (dnMove >= imp * at && next.some((k) => k.c < b.l)) out.push({ type: "supply", lo: Math.min(b.o, b.c), hi: b.h, i });
+  }
+  return out;
+}
+
+// C: confirmation (Part 1 doesn't define it, so this is a standard choice):
+// price taps the zone and the candle closes back out of it as a rejection
+// (closes beyond the previous candle's high for longs / low for shorts).
+function slcSignal(candles, cfg) {
+  const htf = cfg._htf || [];
+  const trend = structure(htf);
+  if (trend !== "up" && trend !== "down") return { dir: null, reason: `4h structure is ${trend} — no trades` };
+  const a = atr(candles, cfg.atrPeriod || 14);
+  const n = candles.length - 1;
+  const all = zones(candles, a, cfg).filter((z) => z.type === (trend === "up" ? "demand" : "supply"));
+  for (let i = n; i > n - cfg.freshBars; i--) {
+    const k = candles[i], prev = candles[i - 1];
+    for (const z of all) {
+      if (z.i + 3 >= i) continue; // zone must exist before this candle
+      // zone must not have been broken or already retested
+      const between = candles.slice(z.i + 4, i);
+      if (trend === "up") {
+        if (between.some((c) => c.c < z.lo || c.l <= z.hi)) continue;
+        if (k.l <= z.hi && k.l >= z.lo - 0.25 * a[i] && k.c > z.hi && k.c > prev.h)
+          return { dir: "LONG", bar: i, stop: z.lo - 0.25 * a[i], zone: z, trend };
+      } else {
+        if (between.some((c) => c.c > z.hi || c.h >= z.lo)) continue;
+        if (k.h >= z.lo && k.h <= z.hi + 0.25 * a[i] && k.c < z.lo && k.c < prev.l)
+          return { dir: "SHORT", bar: i, stop: z.hi + 0.25 * a[i], zone: z, trend };
+      }
+    }
+  }
+  return { dir: null, reason: `4h trend ${trend}, waiting for price to reject a fresh ${trend === "up" ? "demand" : "supply"} zone` };
+}
+
 export function findSetup(symbol, candles, cfg, livePrice) {
-  const need = (cfg.type === "ema-vwap" ? 30 : cfg.slowEma) + cfg.freshBars + 5;
+  const need = (cfg.type === "ema-vwap" || cfg.type === "slc" ? 30 : cfg.slowEma) + cfg.freshBars + 5;
   if (candles.length < need) return { symbol, setup: null, reason: `only ${candles.length} candles, need ${need}` };
   const closes = candles.map((k) => k.c);
   const fast = ema(closes, cfg.fastEma);
@@ -197,20 +273,24 @@ export function findSetup(symbol, candles, cfg, livePrice) {
   const a = atr(candles, cfg.atrPeriod);
   const n = candles.length - 1;
 
-  let dir = null, crossBar = null, vwapApprox = false;
-  if (cfg.type === "ema-vwap") {
+  let dir = null, crossBar = null, vwapApprox = false, fixedStop = null, slcInfo = null;
+  if (cfg.type === "slc") {
+    const sig = slcSignal(candles, cfg);
+    if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
+    dir = sig.dir; crossBar = sig.bar; fixedStop = sig.stop; slcInfo = sig;
+  } else if (cfg.type === "ema-vwap") {
     const sig = emaVwapSignal(candles, cfg);
     if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
     dir = sig.dir; crossBar = sig.bar; vwapApprox = sig.vwapApprox;
   }
   // most recent crossover within freshBars
-  for (let i = n; cfg.type !== "ema-vwap" && i > n - cfg.freshBars; i--) {
+  for (let i = n; !cfg.type && i > n - cfg.freshBars; i--) {
     const above = fast[i] > slow[i], wasAbove = fast[i - 1] > slow[i - 1];
     if (above && !wasAbove) { dir = "LONG"; crossBar = i; break; }
     if (!above && wasAbove) { dir = "SHORT"; crossBar = i; break; }
   }
   const trend = fast[n] > slow[n] ? "up" : "down";
-  const skipCrossChecks = cfg.type === "ema-vwap";
+  const skipCrossChecks = !!cfg.type;
   if (!dir) return { symbol, setup: null, reason: `no fresh crossover (trend ${trend})` };
   // crossover must still hold on the last closed candle
   if (!skipCrossChecks && ((dir === "LONG" && fast[n] <= slow[n]) || (dir === "SHORT" && fast[n] >= slow[n])))
@@ -228,7 +308,12 @@ export function findSetup(symbol, candles, cfg, livePrice) {
   const riskPercent = highVol ? cfg.highVolRiskPercent : cfg.riskPercent;
 
   const entry = Number.isFinite(livePrice) ? livePrice : closes[n];
-  const stopDist = a[n] * cfg.stopAtr;
+  let stopDist = a[n] * cfg.stopAtr;
+  if (fixedStop !== null) {
+    stopDist = Math.abs(entry - fixedStop);
+    if ((dir === "LONG" && entry <= fixedStop) || (dir === "SHORT" && entry >= fixedStop))
+      return { symbol, setup: null, reason: "price already beyond the zone stop" };
+  }
   const stop = dir === "LONG" ? entry - stopDist : entry + stopDist;
   const target = dir === "LONG" ? entry + stopDist * cfg.rewardRisk : entry - stopDist * cfg.rewardRisk;
   const dp = dpFor(entry);
@@ -250,11 +335,13 @@ export function findSetup(symbol, candles, cfg, livePrice) {
       signalCandleTime: new Date(candles[crossBar].t).toISOString(),
       signalClosedAt: candles[crossBar].closeT,
       vwapApprox: vwapApprox || undefined,
-      why: (skipCrossChecks
+      why: (cfg.type === "slc"
+        ? `4h structure is ${slcInfo.trend}; price tapped a fresh ${slcInfo.zone.type} zone (${round(slcInfo.zone.lo, dp)}–${round(slcInfo.zone.hi, dp)}) on the ${cfg.interval} chart and closed back out of it. Stop is just past the zone, target ${cfg.rewardRisk}R.`
+        : skipCrossChecks
         ? `Price crossed ${dir === "LONG" ? "back above" : "back below"} the ${cfg.fastEma || 9} EMA while ${dir === "LONG" ? "above" : "below"} VWAP on the ${cfg.interval} chart` + (vwapApprox ? " (VWAP approximated: no volume data)" : "")
         : `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart` +
           (cfg.trendEma ? `, with price on the right side of the ${cfg.trendEma} EMA` : "")) +
-        `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.` +
+        (cfg.type === "slc" ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
         (highVol ? " Volatility is high, so risk is cut." : ""),
     },
   };
@@ -294,7 +381,12 @@ async function scanOne(st, markets, prices, fees) {
         results.push({ symbol: sym, strategy: st.strategyName, setup: null, reason: `candle data is stale (latest ${last ? new Date(last.closeT).toISOString() : "none"} from ${source}) — skipped` });
         continue;
       }
-      const r = findSetup(sym, candles, st, prices[sym]?.price);
+      let stUse = st;
+      if (st.type === "slc") {
+        const { candles: htf } = await getCandles(sym, st.htfInterval || "4h", 120);
+        stUse = { ...st, _htf: htf };
+      }
+      const r = findSetup(sym, candles, stUse, prices[sym]?.price);
       if (r.setup) {
         r.strategy = st.strategyName || "Trend";
         // too late to act on?

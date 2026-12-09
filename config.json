@@ -65,6 +65,21 @@
       "highVolRiskPercent": 0.1,
       "maxFeeShareOfRisk": 0.25,
       "maxSignalAgeMinutes": 12
+    },
+    {
+      "strategyName": "SLC 5m",
+      "type": "slc",
+      "enabled": false,
+      "interval": "5m",
+      "htfInterval": "4h",
+      "impulseAtr": 2,
+      "zoneLookback": 150,
+      "rewardRisk": 2,
+      "freshBars": 2,
+      "riskPercent": 0.2,
+      "highVolRiskPercent": 0.1,
+      "maxFeeShareOfRisk": 0.25,
+      "maxSignalAgeMinutes": 12
     }
   ],
   "backtestSource": "yahoo"
