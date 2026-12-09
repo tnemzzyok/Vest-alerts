@@ -264,8 +264,63 @@ function slcSignal(candles, cfg) {
   return { dir: null, reason: `4h trend ${trend}, waiting for price to reject a fresh ${trend === "up" ? "demand" : "supply"} zone` };
 }
 
+// ---------- PO3 + IFVG (huss.trades) ----------
+// Each hour: price ranges after the open (accumulation), runs one side to make the
+// hourly wick (manipulation), then closes back through a fair value gap made during
+// that run (inverse FVG). Enter on that close, stop past the wick, target the
+// previous hour's opposite extreme (draw on liquidity).
+function po3Signal(candles, cfg) {
+  const H = 36e5, acc = (cfg.accumulationMinutes || 15) * 6e4;
+  const n = candles.length - 1;
+  const hourStart = Math.floor(candles[n].t / H) * H;
+  const inHour = [];
+  for (let i = 0; i <= n; i++) if (candles[i].t >= hourStart) inHour.push(i);
+  const prevHour = candles.filter((k) => k.t >= hourStart - H && k.t < hourStart);
+  if (!inHour.length || prevHour.length < 30) return { dir: null, reason: "waiting for a full previous hour" };
+  const accIdx = inHour.filter((i) => candles[i].t < hourStart + acc);
+  if (accIdx.length < 5 || candles[n].t < hourStart + acc) return { dir: null, reason: "still in the accumulation window" };
+  const open = candles[inHour[0]].o;
+  const aHi = Math.max(...accIdx.map((i) => candles[i].h)), aLo = Math.min(...accIdx.map((i) => candles[i].l));
+  const prevHi = Math.max(...prevHour.map((k) => k.h)), prevLo = Math.min(...prevHour.map((k) => k.l));
+  const after = inHour.filter((i) => candles[i].t >= hourStart + acc);
+  const buf = cfg.stopBuffer || 0.0002;
+
+  for (let s = n; s > n - cfg.freshBars && s >= after[0]; s--) {
+    const k = candles[s];
+    // bullish: swept below accumulation low and the open, then closes up through a bearish FVG
+    const lowIdx = after.filter((i) => i < s);
+    if (lowIdx.length >= 3) {
+      const manipLow = Math.min(...lowIdx.map((i) => candles[i].l));
+      if (manipLow < aLo && manipLow < open) {
+        for (let i = s - 1; i >= lowIdx[0] + 2; i--) {
+          const a = candles[i - 2], c3 = candles[i];
+          if (c3.h < a.l) { // bearish FVG between a.l (top) and c3.h (bottom)
+            const top = a.l;
+            const crossed = k.c > top && candles.slice(i + 1, s).every((x) => x.c <= top);
+            if (crossed && prevHi > k.c) return { dir: "LONG", bar: s, stop: manipLow * (1 - buf), target: prevHi };
+            break; // only the most recent FVG counts
+          }
+        }
+      }
+      const manipHigh = Math.max(...lowIdx.map((i) => candles[i].h));
+      if (manipHigh > aHi && manipHigh > open) {
+        for (let i = s - 1; i >= lowIdx[0] + 2; i--) {
+          const a = candles[i - 2], c3 = candles[i];
+          if (c3.l > a.h) { // bullish FVG between a.h (bottom) and c3.l (top)
+            const bottom = a.h;
+            const crossed = k.c < bottom && candles.slice(i + 1, s).every((x) => x.c >= bottom);
+            if (crossed && prevLo < k.c) return { dir: "SHORT", bar: s, stop: manipHigh * (1 + buf), target: prevLo };
+            break;
+          }
+        }
+      }
+    }
+  }
+  return { dir: null, reason: "no manipulation + inverse FVG this hour yet" };
+}
+
 export function findSetup(symbol, candles, cfg, livePrice) {
-  const need = (cfg.type === "ema-vwap" || cfg.type === "slc" ? 30 : cfg.slowEma) + cfg.freshBars + 5;
+  const need = (cfg.type ? 30 : cfg.slowEma) + cfg.freshBars + 5;
   if (candles.length < need) return { symbol, setup: null, reason: `only ${candles.length} candles, need ${need}` };
   const closes = candles.map((k) => k.c);
   const fast = ema(closes, cfg.fastEma);
@@ -273,8 +328,13 @@ export function findSetup(symbol, candles, cfg, livePrice) {
   const a = atr(candles, cfg.atrPeriod);
   const n = candles.length - 1;
 
-  let dir = null, crossBar = null, vwapApprox = false, fixedStop = null, slcInfo = null;
-  if (cfg.type === "slc") {
+  let dir = null, crossBar = null, vwapApprox = false, fixedStop = null, slcInfo = null, fixedTarget = null;
+  if (cfg.type === "po3") {
+    const sig = po3Signal(candles, cfg);
+    if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
+    dir = sig.dir; crossBar = sig.bar; fixedStop = sig.stop;
+    if (cfg.targetMode !== "fixedR") fixedTarget = sig.target;
+  } else if (cfg.type === "slc") {
     const sig = slcSignal(candles, cfg);
     if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
     dir = sig.dir; crossBar = sig.bar; fixedStop = sig.stop; slcInfo = sig;
@@ -315,7 +375,12 @@ export function findSetup(symbol, candles, cfg, livePrice) {
       return { symbol, setup: null, reason: "price already beyond the zone stop" };
   }
   const stop = dir === "LONG" ? entry - stopDist : entry + stopDist;
-  const target = dir === "LONG" ? entry + stopDist * cfg.rewardRisk : entry - stopDist * cfg.rewardRisk;
+  let target = dir === "LONG" ? entry + stopDist * cfg.rewardRisk : entry - stopDist * cfg.rewardRisk;
+  if (fixedTarget !== null) {
+    const rr = Math.abs(fixedTarget - entry) / stopDist;
+    if (rr < (cfg.minRewardRisk || 1)) return { symbol, setup: null, reason: `target only ${rr.toFixed(2)}R away — skipped` };
+    target = fixedTarget;
+  }
   const dp = dpFor(entry);
   const size = positionSize({ accountSize: cfg.accountSize, riskPercent, entry, stop, maxLeverage: cfg.maxLeverage });
 
@@ -335,13 +400,15 @@ export function findSetup(symbol, candles, cfg, livePrice) {
       signalCandleTime: new Date(candles[crossBar].t).toISOString(),
       signalClosedAt: candles[crossBar].closeT,
       vwapApprox: vwapApprox || undefined,
-      why: (cfg.type === "slc"
+      why: (cfg.type === "po3"
+        ? `PO3: price ranged after the hour opened, swept ${dir === "LONG" ? "below" : "above"} that range to make the hourly wick, then closed back through a fair value gap (inverse FVG) on the ${cfg.interval} chart. Stop past the wick; target ${fixedTarget !== null ? "the previous hour's " + (dir === "LONG" ? "high" : "low") : cfg.rewardRisk + "R"}.`
+        : cfg.type === "slc"
         ? `4h structure is ${slcInfo.trend}; price tapped a fresh ${slcInfo.zone.type} zone (${round(slcInfo.zone.lo, dp)}–${round(slcInfo.zone.hi, dp)}) on the ${cfg.interval} chart and closed back out of it. Stop is just past the zone, target ${cfg.rewardRisk}R.`
         : skipCrossChecks
         ? `Price crossed ${dir === "LONG" ? "back above" : "back below"} the ${cfg.fastEma || 9} EMA while ${dir === "LONG" ? "above" : "below"} VWAP on the ${cfg.interval} chart` + (vwapApprox ? " (VWAP approximated: no volume data)" : "")
         : `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart` +
           (cfg.trendEma ? `, with price on the right side of the ${cfg.trendEma} EMA` : "")) +
-        (cfg.type === "slc" ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
+        ((cfg.type === "slc" || cfg.type === "po3") ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
         (highVol ? " Volatility is high, so risk is cut." : ""),
     },
   };

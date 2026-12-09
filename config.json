@@ -80,6 +80,22 @@
       "highVolRiskPercent": 0.1,
       "maxFeeShareOfRisk": 0.25,
       "maxSignalAgeMinutes": 12
+    },
+    {
+      "strategyName": "PO3+IFVG 1m",
+      "type": "po3",
+      "enabled": false,
+      "interval": "1m",
+      "accumulationMinutes": 15,
+      "stopBuffer": 0.0002,
+      "targetMode": "liquidity",
+      "minRewardRisk": 1,
+      "rewardRisk": 2,
+      "freshBars": 3,
+      "riskPercent": 0.2,
+      "highVolRiskPercent": 0.1,
+      "maxFeeShareOfRisk": 0.25,
+      "maxSignalAgeMinutes": 6
     }
   ],
   "backtestSource": "yahoo"

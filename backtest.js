@@ -6,13 +6,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { getJson, loadConfig, strategiesFrom, getTakerFees, ema, atr, vwap, findSetup } from "./lib.js";
 
 const INTERVAL_MS = { "1m": 6e4, "5m": 3e5, "15m": 9e5, "30m": 18e5, "1h": 36e5, "4h": 144e5, "1d": 864e5 };
-const DAYS = { "5m": 30, "15m": 60, "1h": 365, "4h": 730 };
+const DAYS = { "1m": 7, "5m": 30, "15m": 60, "1h": 365, "4h": 730 };
 const RR_GRID = [0.5, 0.75, 1, 1.5, 2];
 
 // Longer history from Yahoo Finance for the markets Vest tracks.
 // Vest perps follow these prices closely; Vest itself only serves ~500 candles.
 const YAHOO = { "BTC-PERP": "BTC-USD", "NDX-USD-PERP": "NQ=F", "SPX-USD-PERP": "ES=F", "CL-PERP": "CL=F", "GC-PERP": "GC=F" };
-const YAHOO_RANGE = { "5m": "60d", "15m": "60d", "1h": "730d", "1d": "5y" };
+const YAHOO_RANGE = { "1m": "7d", "5m": "60d", "15m": "60d", "1h": "730d", "1d": "5y" };
 async function yahooHistory(symbol, interval) {
   const y = YAHOO[symbol];
   if (!y) throw new Error("no Yahoo symbol for " + symbol);
@@ -99,7 +99,34 @@ function simulateSlc(candles, st, rr, feeRate) {
   return trades;
 }
 
+// PO3: walk minute by minute, using the strategy's own stop and target.
+// rr = "liq" uses the previous hour's extreme as target; a number uses a fixed R target.
+function simulatePo3(candles, st, rr, feeRate) {
+  const trades = [];
+  const W = 130;
+  let i = W;
+  while (i < candles.length - 1) {
+    const cfg = { ...st, freshBars: 1, targetMode: rr === "liq" ? "liquidity" : "fixedR", rewardRisk: rr === "liq" ? 2 : rr };
+    const r = findSetup("X", candles.slice(i - W + 1, i + 1), cfg);
+    if (!r.setup) { i++; continue; }
+    const dir = r.setup.direction === "LONG" ? 1 : -1;
+    const entry = candles[i].c, stop = r.setup.stopLoss, target = r.setup.takeProfit;
+    const risk = Math.abs(entry - stop);
+    let outcome = null, j = i + 1;
+    for (; j < candles.length; j++) {
+      const k = candles[j];
+      if (dir === 1 ? k.l <= stop : k.h >= stop) { outcome = -1; break; }
+      if (dir === 1 ? k.h >= target : k.l <= target) { outcome = Math.abs(target - entry) / risk; break; }
+    }
+    if (outcome === null) break;
+    trades.push({ t: candles[i].t, dir, r: outcome - (2 * entry * feeRate) / risk, win: outcome > 0 });
+    i = j + 1;
+  }
+  return trades;
+}
+
 function simulate(candles, st, rr, feeRate) {
+  if (st.type === "po3") return simulatePo3(candles, st, rr, feeRate);
   if (st.type === "slc") return simulateSlc(candles, st, rr, feeRate);
   const closes = candles.map((k) => k.c);
   const isVw = st.type === "ema-vwap";
@@ -176,7 +203,7 @@ for (const st of strategiesFrom({ ...cfg, strategies: (cfg.strategies || [{}]).m
     catch (e) { md.push(`| ${sym} | error: ${e.message} | | | | | | | |`); continue; }
     block.markets[sym] = { candles: candles.length, from: candles[0] && new Date(candles[0].t).toISOString(), byTarget: {} };
     md.push(`| ${sym} | data: ${candles.length} candles from ${candles[0] ? new Date(candles[0].t).toISOString().slice(0, 10) : "-"} | | | | | | | |`);
-    for (const rr of RR_GRID) {
+    for (const rr of (st.type === "po3" ? ["liq", ...RR_GRID] : RR_GRID)) {
       const s = stats(simulate(candles, st, rr, fees[sym] || 0));
       block.markets[sym].byTarget[rr] = s;
       md.push(`| ${sym} | ${rr} | ${s.trades} | ${s.winRate ?? "-"}% | ${s.avgR ?? "-"} | ${s.totalR ?? "-"} | ${s.profitFactor ?? "-"} | ${s.maxLosingStreak ?? "-"} | ${s.maxDrawdownR ?? "-"} |`);
