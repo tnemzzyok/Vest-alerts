@@ -365,8 +365,28 @@ function haDojiSignal(candles, cfg) {
   return { dir: null, reason: "no clean pullback + big doji on the right side of the 100 EMA" };
 }
 
+// ---------- Donchian breakout trend following ("Turtle" style) ----------
+// Daily chart. Long when price closes above the highest high of the last `breakout`
+// days (and above the long EMA); short on a close below the lowest low. Stop 2 x ATR.
+function donchianSignal(candles, cfg) {
+  const N = cfg.breakout || 20;
+  const e = ema(candles.map((k) => k.c), cfg.trendEma || 100);
+  const n = candles.length - 1;
+  for (let i = n; i > n - cfg.freshBars; i--) {
+    if (i <= N) break;
+    const prior = candles.slice(i - N, i);
+    const hi = Math.max(...prior.map((k) => k.h)), lo = Math.min(...prior.map((k) => k.l));
+    const prevPrior = candles.slice(i - N - 1, i - 1);
+    const prevHi = Math.max(...prevPrior.map((k) => k.h)), prevLo = Math.min(...prevPrior.map((k) => k.l));
+    const k = candles[i], pk = candles[i - 1];
+    if (k.c > hi && pk.c <= prevHi && k.c > e[i]) return { dir: "LONG", bar: i, level: hi };
+    if (k.c < lo && pk.c >= prevLo && k.c < e[i]) return { dir: "SHORT", bar: i, level: lo };
+  }
+  return { dir: null, reason: `no new ${cfg.breakout || 20}-day breakout in the direction of the ${cfg.trendEma || 100}-day trend` };
+}
+
 export function findSetup(symbol, candles, cfg, livePrice) {
-  const need = (cfg.type === "ha-doji" ? (cfg.trendEma || 100) : cfg.type ? 30 : cfg.slowEma) + cfg.freshBars + 5;
+  const need = (cfg.type === "ha-doji" || cfg.type === "donchian" ? (cfg.trendEma || 100) : cfg.type ? 30 : cfg.slowEma) + cfg.freshBars + 5;
   if (candles.length < need) return { symbol, setup: null, reason: `only ${candles.length} candles, need ${need}` };
   const closes = candles.map((k) => k.c);
   const fast = ema(closes, cfg.fastEma);
@@ -375,7 +395,11 @@ export function findSetup(symbol, candles, cfg, livePrice) {
   const n = candles.length - 1;
 
   let dir = null, crossBar = null, vwapApprox = false, fixedStop = null, slcInfo = null, fixedTarget = null;
-  if (cfg.type === "ha-doji") {
+  if (cfg.type === "donchian") {
+    const sig = donchianSignal(candles, cfg);
+    if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
+    dir = sig.dir; crossBar = sig.bar;
+  } else if (cfg.type === "ha-doji") {
     const sig = haDojiSignal(candles, cfg);
     if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
     dir = sig.dir; crossBar = sig.bar; fixedStop = sig.stop;
@@ -450,7 +474,9 @@ export function findSetup(symbol, candles, cfg, livePrice) {
       signalCandleTime: new Date(candles[crossBar].t).toISOString(),
       signalClosedAt: candles[crossBar].closeT,
       vwapApprox: vwapApprox || undefined,
-      why: (cfg.type === "ha-doji"
+      why: (cfg.type === "donchian"
+        ? `Daily close ${dir === "LONG" ? "above the highest high" : "below the lowest low"} of the last ${cfg.breakout || 20} days, with the ${cfg.trendEma || 100}-day trend agreeing. Stop ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`
+        : cfg.type === "ha-doji"
         ? `Heikin Ashi ${cfg.interval}: price ${dir === "LONG" ? "above" : "below"} the 100 EMA, a clean pullback of 2+ candles, then a large doji closed. Stop just past the doji; target ${cfg.rewardRisk}:1.`
         : cfg.type === "po3"
         ? `PO3: price ranged after the hour opened, swept ${dir === "LONG" ? "below" : "above"} that range to make the hourly wick, then closed back through a fair value gap (inverse FVG) on the ${cfg.interval} chart. Stop past the wick; target ${fixedTarget !== null ? "the previous hour's " + (dir === "LONG" ? "high" : "low") : cfg.rewardRisk + "R"}.`
@@ -460,7 +486,7 @@ export function findSetup(symbol, candles, cfg, livePrice) {
         ? `Price crossed ${dir === "LONG" ? "back above" : "back below"} the ${cfg.fastEma || 9} EMA while ${dir === "LONG" ? "above" : "below"} VWAP on the ${cfg.interval} chart` + (vwapApprox ? " (VWAP approximated: no volume data)" : "")
         : `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart` +
           (cfg.trendEma ? `, with price on the right side of the ${cfg.trendEma} EMA` : "")) +
-        (["slc", "po3", "ha-doji"].includes(cfg.type) ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
+        (["slc", "po3", "ha-doji", "donchian"].includes(cfg.type) ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
         (highVol ? " Volatility is high, so risk is cut." : ""),
     },
   };
