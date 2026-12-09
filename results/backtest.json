@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T10:05:19.256Z",
+  "generated": "2026-12-09T10:06:37.019Z",
   "note": "Fees included. Same-candle stop+target counted as a loss.",
   "strategies": [
     {
@@ -1005,7 +1005,7 @@
       "days": 7,
       "markets": {
         "BTC-PERP": {
-          "candles": 9245,
+          "candles": 9246,
           "from": "2026-12-03T00:00:00.000Z",
           "byTarget": {
             "1": {
@@ -1065,7 +1065,7 @@
           }
         },
         "NDX-USD-PERP": {
-          "candles": 7129,
+          "candles": 7130,
           "from": "2026-12-02T05:09:00.000Z",
           "byTarget": {
             "1": {
@@ -1125,7 +1125,7 @@
           }
         },
         "CL-PERP": {
-          "candles": 7143,
+          "candles": 7144,
           "from": "2026-12-02T05:00:00.000Z",
           "byTarget": {
             "1": {
@@ -1185,7 +1185,7 @@
           }
         },
         "GC-PERP": {
-          "candles": 7174,
+          "candles": 7175,
           "from": "2026-12-02T05:00:00.000Z",
           "byTarget": {
             "1": {
@@ -1245,7 +1245,7 @@
           }
         },
         "SPX-USD-PERP": {
-          "candles": 7129,
+          "candles": 7130,
           "from": "2026-12-02T05:09:00.000Z",
           "byTarget": {
             "1": {
@@ -1312,7 +1312,7 @@
       "days": 7,
       "markets": {
         "BTC-PERP": {
-          "candles": 9245,
+          "candles": 9246,
           "from": "2026-12-03T00:00:00.000Z",
           "byTarget": {
             "1": {
@@ -1363,7 +1363,7 @@
           }
         },
         "NDX-USD-PERP": {
-          "candles": 7129,
+          "candles": 7130,
           "from": "2026-12-02T05:09:00.000Z",
           "byTarget": {
             "1": {
@@ -1414,7 +1414,7 @@
           }
         },
         "CL-PERP": {
-          "candles": 7143,
+          "candles": 7144,
           "from": "2026-12-02T05:00:00.000Z",
           "byTarget": {
             "1": {
@@ -1465,7 +1465,7 @@
           }
         },
         "GC-PERP": {
-          "candles": 7174,
+          "candles": 7175,
           "from": "2026-12-02T05:00:00.000Z",
           "byTarget": {
             "1": {
@@ -1516,7 +1516,7 @@
           }
         },
         "SPX-USD-PERP": {
-          "candles": 7129,
+          "candles": 7130,
           "from": "2026-12-02T05:09:00.000Z",
           "byTarget": {
             "1": {
