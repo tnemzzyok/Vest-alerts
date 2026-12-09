@@ -45,7 +45,13 @@
       "riskPercent": 0.2,
       "highVolRiskPercent": 0.1,
       "maxFeeShareOfRisk": 0.25,
-      "maxSignalAgeMinutes": 12
+      "maxSignalAgeMinutes": 12,
+      "markets": [
+        "BTC-PERP",
+        "NDX-USD-PERP",
+        "CL-PERP",
+        "SPX-USD-PERP"
+      ]
     },
     {
       "strategyName": "EMA9+VWAP 5m",
@@ -60,5 +66,6 @@
       "maxFeeShareOfRisk": 0.25,
       "maxSignalAgeMinutes": 12
     }
-  ]
+  ],
+  "backtestSource": "yahoo"
 }

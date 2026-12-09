@@ -9,7 +9,32 @@ const INTERVAL_MS = { "1m": 6e4, "5m": 3e5, "15m": 9e5, "30m": 18e5, "1h": 36e5,
 const DAYS = { "5m": 30, "15m": 60, "1h": 365, "4h": 730 };
 const RR_GRID = [0.5, 0.75, 1, 1.5, 2];
 
+// Longer history from Yahoo Finance for the markets Vest tracks.
+// Vest perps follow these prices closely; Vest itself only serves ~500 candles.
+const YAHOO = { "BTC-PERP": "BTC-USD", "NDX-USD-PERP": "NQ=F", "SPX-USD-PERP": "ES=F", "CL-PERP": "CL=F", "GC-PERP": "GC=F" };
+const YAHOO_RANGE = { "5m": "60d", "15m": "60d", "1h": "730d", "1d": "5y" };
+async function yahooHistory(symbol, interval) {
+  const y = YAHOO[symbol];
+  if (!y) throw new Error("no Yahoo symbol for " + symbol);
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(y)}?interval=${interval === "1h" ? "60m" : interval}&range=${YAHOO_RANGE[interval] || "60d"}`;
+  let res;
+  for (let tries = 0; tries < 3; tries++) {
+    res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+    if (res.ok) break;
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  if (!res.ok) throw new Error(`Yahoo ${res.status}`);
+  const j = await res.json();
+  const r = j.chart?.result?.[0];
+  if (!r) throw new Error("Yahoo returned no data");
+  const q = r.indicators.quote[0];
+  const step = INTERVAL_MS[interval];
+  return r.timestamp.map((t, i) => ({ t: t * 1000, o: q.open[i], h: q.high[i], l: q.low[i], c: q.close[i], v: q.volume[i] || 0 }))
+    .filter((k) => [k.o, k.h, k.l, k.c].every(Number.isFinite) && k.t + step <= Date.now());
+}
+
 async function history(symbol, interval) {
+  if (loadConfig().backtestSource === "yahoo") return yahooHistory(symbol, interval);
   const step = INTERVAL_MS[interval];
   const oldest = Date.now() - (DAYS[interval] || 90) * 864e5;
   const map = new Map();
@@ -95,7 +120,7 @@ function stats(trades) {
 const cfg = loadConfig();
 const fees = await getTakerFees();
 const out = { generated: new Date().toISOString(), note: "Fees included. Same-candle stop+target counted as a loss.", strategies: [] };
-const md = [`# Backtest results`, ``, `Generated ${out.generated}. Fees are included, and a candle that touches both the stop and the target counts as a loss.`, ``,
+const md = [`# Backtest results`, ``, `Generated ${out.generated}. Data: ${cfg.backtestSource === "yahoo" ? "Yahoo Finance (BTC-USD, NQ, ES, CL, GC futures), which Vest's prices follow" : "Vest"}. Fees are included, and a candle that touches both the stop and the target counts as a loss.`, ``,
   `R = the amount risked on a trade. +1R means you made what you risked, and -1R means you lost it.`, ``];
 
 // test every strategy, including ones switched off for alerts
