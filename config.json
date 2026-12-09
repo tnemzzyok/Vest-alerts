@@ -178,16 +178,21 @@
       "strategyName": "London Breakout 5m",
       "type": "asia-range",
       "mode": "breakout",
-      "enabled": false,
+      "enabled": true,
       "interval": "5m",
       "candleCount": 300,
       "holdMinutes": 510,
-      "rewardRisk": 3,
+      "rewardRisk": 5,
       "freshBars": 2,
       "riskPercent": 0.4,
       "highVolRiskPercent": 0.4,
       "maxFeeShareOfRisk": 0.5,
-      "maxSignalAgeMinutes": 12
+      "maxSignalAgeMinutes": 12,
+      "markets": [
+        "NDX-USD-PERP",
+        "GC-PERP",
+        "SPX-USD-PERP"
+      ]
     },
     {
       "strategyName": "London Fakeout 5m",
