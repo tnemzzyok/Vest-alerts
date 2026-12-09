@@ -129,11 +129,10 @@
     {
       "strategyName": "TJR Model 5m",
       "type": "tjr",
-      "enabled": false,
+      "enabled": true,
       "interval": "5m",
       "candleCount": 500,
       "markets": [
-        "SPX-USD-PERP",
         "NDX-USD-PERP"
       ],
       "stopBuffer": 0.0002,
