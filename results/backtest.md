@@ -1,6 +1,6 @@
 # Backtest results
 
-Generated 2026-12-09T10:09:12.868Z. Data: Yahoo Finance (BTC-USD, NQ, ES, CL, GC futures), which Vest's prices follow. Fees are included, and a candle that touches both the stop and the target counts as a loss.
+Generated 2026-12-09T10:10:32.685Z. Data: Yahoo Finance (BTC-USD, NQ, ES, CL, GC futures), which Vest's prices follow. Fees are included, and a candle that touches both the stop and the target counts as a loss.
 
 R = the amount risked on a trade. +1R means you made what you risked, and -1R means you lost it.
 
@@ -43,25 +43,25 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 
 | Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
 |---|---|---|---|---|---|---|---|---|
-| BTC-PERP | data: 17113 candles from 2026-10-11 | | | | | | | |
-| BTC-PERP | 0.5 | 609 | 61.6% | -0.227 | -138.3 | 0.49 | 9 | 139.2 |
-| BTC-PERP | 0.75 | 602 | 54.5% | -0.198 | -119.01 | 0.62 | 10 | 121.28 |
-| BTC-PERP | 1 | 601 | 48.9% | -0.173 | -103.9 | 0.71 | 10 | 112.8 |
+| BTC-PERP | data: 17114 candles from 2026-10-11 | | | | | | | |
+| BTC-PERP | 0.5 | 610 | 61.6% | -0.226 | -137.87 | 0.49 | 9 | 139.2 |
+| BTC-PERP | 0.75 | 603 | 54.6% | -0.196 | -118.33 | 0.62 | 10 | 121.28 |
+| BTC-PERP | 1 | 602 | 49% | -0.171 | -102.98 | 0.71 | 10 | 112.8 |
 | BTC-PERP | 1.5 | 590 | 42% | -0.101 | -59.56 | 0.85 | 14 | 80.4 |
 | BTC-PERP | 2 | 572 | 35.5% | -0.087 | -49.86 | 0.88 | 14 | 77.9 |
-| NDX-USD-PERP | data: 13355 candles from 2026-09-30 | | | | | | | |
+| NDX-USD-PERP | data: 13356 candles from 2026-09-30 | | | | | | | |
 | NDX-USD-PERP | 0.5 | 445 | 63.8% | -0.091 | -40.36 | 0.76 | 11 | 51.67 |
 | NDX-USD-PERP | 0.75 | 441 | 56.2% | -0.064 | -28.24 | 0.86 | 11 | 49.02 |
 | NDX-USD-PERP | 1 | 435 | 51% | -0.027 | -11.86 | 0.95 | 15 | 38.96 |
 | NDX-USD-PERP | 1.5 | 421 | 38.5% | -0.086 | -36.21 | 0.87 | 17 | 54.54 |
 | NDX-USD-PERP | 2 | 413 | 32.7% | -0.067 | -27.83 | 0.9 | 18 | 39.86 |
-| CL-PERP | data: 13391 candles from 2026-09-30 | | | | | | | |
+| CL-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
 | CL-PERP | 0.5 | 438 | 66% | -0.037 | -16.25 | 0.89 | 5 | 26.99 |
 | CL-PERP | 0.75 | 432 | 59% | 0.006 | 2.67 | 1.01 | 6 | 26.61 |
 | CL-PERP | 1 | 428 | 50.2% | -0.022 | -9.48 | 0.96 | 8 | 25.64 |
 | CL-PERP | 1.5 | 422 | 41.9% | 0.022 | 9.26 | 1.04 | 8 | 25.87 |
 | CL-PERP | 2 | 413 | 35.6% | 0.041 | 17.05 | 1.06 | 10 | 35.13 |
-| SPX-USD-PERP | data: 13358 candles from 2026-09-30 | | | | | | | |
+| SPX-USD-PERP | data: 13359 candles from 2026-09-30 | | | | | | | |
 | SPX-USD-PERP | 0.5 | 435 | 62.8% | -0.146 | -63.53 | 0.64 | 6 | 69.77 |
 | SPX-USD-PERP | 0.75 | 431 | 55.5% | -0.117 | -50.43 | 0.76 | 6 | 58.84 |
 | SPX-USD-PERP | 1 | 425 | 50.4% | -0.08 | -34.15 | 0.85 | 7 | 45.61 |
@@ -72,31 +72,31 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 
 | Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
 |---|---|---|---|---|---|---|---|---|
-| BTC-PERP | data: 17113 candles from 2026-10-11 | | | | | | | |
-| BTC-PERP | 0.5 | 1450 | 64.5% | -0.183 | -264.92 | 0.55 | 8 | 265.5 |
-| BTC-PERP | 0.75 | 1361 | 55.8% | -0.174 | -236.5 | 0.66 | 13 | 238.65 |
-| BTC-PERP | 1 | 1305 | 49.3% | -0.164 | -214.35 | 0.72 | 13 | 216.15 |
+| BTC-PERP | data: 17114 candles from 2026-10-11 | | | | | | | |
+| BTC-PERP | 0.5 | 1451 | 64.5% | -0.182 | -264.49 | 0.55 | 8 | 265.5 |
+| BTC-PERP | 0.75 | 1362 | 55.8% | -0.173 | -235.83 | 0.66 | 13 | 238.65 |
+| BTC-PERP | 1 | 1306 | 49.3% | -0.163 | -213.42 | 0.72 | 13 | 216.15 |
 | BTC-PERP | 1.5 | 1187 | 39.3% | -0.166 | -196.88 | 0.76 | 17 | 198.74 |
 | BTC-PERP | 2 | 1086 | 33.4% | -0.147 | -159.26 | 0.81 | 18 | 165.48 |
-| NDX-USD-PERP | data: 13355 candles from 2026-09-30 | | | | | | | |
+| NDX-USD-PERP | data: 13356 candles from 2026-09-30 | | | | | | | |
 | NDX-USD-PERP | 0.5 | 1064 | 64.3% | -0.082 | -87.49 | 0.78 | 7 | 93.2 |
 | NDX-USD-PERP | 0.75 | 1015 | 55.4% | -0.077 | -78.46 | 0.83 | 9 | 87.67 |
 | NDX-USD-PERP | 1 | 972 | 49.6% | -0.055 | -53.14 | 0.9 | 12 | 67.06 |
 | NDX-USD-PERP | 1.5 | 881 | 40.9% | -0.025 | -22.03 | 0.96 | 13 | 49.73 |
 | NDX-USD-PERP | 2 | 821 | 34.5% | -0.012 | -10.11 | 0.98 | 13 | 50.99 |
-| CL-PERP | data: 13391 candles from 2026-09-30 | | | | | | | |
+| CL-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
 | CL-PERP | 0.5 | 1013 | 66.6% | -0.028 | -27.98 | 0.92 | 6 | 39.65 |
 | CL-PERP | 0.75 | 956 | 58.3% | -0.008 | -7.2 | 0.98 | 7 | 36.14 |
 | CL-PERP | 1 | 902 | 52.3% | 0.02 | 17.73 | 1.04 | 9 | 34.71 |
 | CL-PERP | 1.5 | 823 | 42.3% | 0.03 | 24.93 | 1.05 | 9 | 36.02 |
 | CL-PERP | 2 | 758 | 37.2% | 0.09 | 68.04 | 1.14 | 11 | 32.39 |
-| GC-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
+| GC-PERP | data: 13393 candles from 2026-09-30 | | | | | | | |
 | GC-PERP | 0.5 | 1080 | 68.1% | -0.027 | -29.37 | 0.92 | 6 | 41.51 |
 | GC-PERP | 0.75 | 1018 | 57.2% | -0.048 | -48.5 | 0.89 | 6 | 55.58 |
 | GC-PERP | 1 | 979 | 51.3% | -0.023 | -22.09 | 0.96 | 9 | 43.02 |
 | GC-PERP | 1.5 | 905 | 42.3% | 0.01 | 9.08 | 1.02 | 14 | 32.92 |
 | GC-PERP | 2 | 825 | 35% | 0.003 | 2.7 | 1 | 17 | 46.76 |
-| SPX-USD-PERP | data: 13358 candles from 2026-09-30 | | | | | | | |
+| SPX-USD-PERP | data: 13359 candles from 2026-09-30 | | | | | | | |
 | SPX-USD-PERP | 0.5 | 1044 | 66.5% | -0.087 | -90.96 | 0.76 | 5 | 92.84 |
 | SPX-USD-PERP | 0.75 | 997 | 58.1% | -0.068 | -67.76 | 0.85 | 6 | 69.45 |
 | SPX-USD-PERP | 1 | 944 | 51% | -0.065 | -61.25 | 0.88 | 7 | 66.49 |
@@ -107,31 +107,31 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 
 | Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
 |---|---|---|---|---|---|---|---|---|
-| BTC-PERP | data: 17113 candles from 2026-10-11 | | | | | | | |
+| BTC-PERP | data: 17114 candles from 2026-10-11 | | | | | | | |
 | BTC-PERP | 0.5 | 5 | 80% | 0.125 | 0.62 | 1.55 | 1 | 1.13 |
 | BTC-PERP | 0.75 | 5 | 80% | 0.325 | 1.62 | 2.44 | 1 | 1.13 |
 | BTC-PERP | 1 | 5 | 80% | 0.525 | 2.62 | 3.32 | 1 | 1.13 |
 | BTC-PERP | 1.5 | 5 | 60% | 0.425 | 2.12 | 1.95 | 2 | 2.24 |
 | BTC-PERP | 2 | 5 | 40% | 0.125 | 0.62 | 1.19 | 3 | 3.31 |
-| NDX-USD-PERP | data: 13355 candles from 2026-09-30 | | | | | | | |
+| NDX-USD-PERP | data: 13356 candles from 2026-09-30 | | | | | | | |
 | NDX-USD-PERP | 0.5 | 2 | 50% | -0.268 | -0.54 | 0.47 | 1 | 1.02 |
 | NDX-USD-PERP | 0.75 | 2 | 50% | -0.143 | -0.29 | 0.72 | 1 | 1.02 |
 | NDX-USD-PERP | 1 | 2 | 50% | -0.018 | -0.04 | 0.97 | 1 | 1.02 |
 | NDX-USD-PERP | 1.5 | 2 | 50% | 0.232 | 0.46 | 1.46 | 1 | 1.02 |
 | NDX-USD-PERP | 2 | 2 | 50% | 0.482 | 0.96 | 1.95 | 1 | 1.02 |
-| CL-PERP | data: 13391 candles from 2026-09-30 | | | | | | | |
+| CL-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
 | CL-PERP | 0.5 | 6 | 100% | 0.491 | 2.95 | - | 0 | 0 |
 | CL-PERP | 0.75 | 6 | 100% | 0.741 | 4.45 | - | 0 | 0 |
 | CL-PERP | 1 | 6 | 100% | 0.991 | 5.95 | - | 0 | 0 |
 | CL-PERP | 1.5 | 6 | 50% | 0.241 | 1.45 | 1.48 | 2 | 2.01 |
 | CL-PERP | 2 | 6 | 50% | 0.491 | 2.95 | 1.98 | 2 | 2.01 |
-| GC-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
+| GC-PERP | data: 13393 candles from 2026-09-30 | | | | | | | |
 | GC-PERP | 0.5 | 5 | 60% | -0.118 | -0.59 | 0.71 | 2 | 2.05 |
 | GC-PERP | 0.75 | 5 | 60% | 0.032 | 0.16 | 1.08 | 2 | 2.05 |
 | GC-PERP | 1 | 5 | 40% | -0.218 | -1.09 | 0.64 | 2 | 2.05 |
 | GC-PERP | 1.5 | 5 | 20% | -0.518 | -2.59 | 0.37 | 3 | 3.07 |
 | GC-PERP | 2 | 5 | 20% | -0.418 | -2.09 | 0.49 | 3 | 3.07 |
-| SPX-USD-PERP | data: 13358 candles from 2026-09-30 | | | | | | | |
+| SPX-USD-PERP | data: 13359 candles from 2026-09-30 | | | | | | | |
 | SPX-USD-PERP | 0.5 | 3 | 33.3% | -0.518 | -1.55 | 0.24 | 1 | 1.55 |
 | SPX-USD-PERP | 0.75 | 3 | 33.3% | -0.435 | -1.3 | 0.36 | 1 | 1.3 |
 | SPX-USD-PERP | 1 | 3 | 33.3% | -0.351 | -1.05 | 0.48 | 1 | 1.05 |
@@ -142,35 +142,35 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 
 | Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
 |---|---|---|---|---|---|---|---|---|
-| BTC-PERP | data: 9246 candles from 2026-12-03 | | | | | | | |
+| BTC-PERP | data: 9247 candles from 2026-12-03 | | | | | | | |
 | BTC-PERP | liq | 100 | 18% | -0.173 | -17.35 | 0.8 | 19 | 44.36 |
 | BTC-PERP | 0.5 | 289 | 62.3% | -0.124 | -35.88 | 0.69 | 6 | 37.55 |
 | BTC-PERP | 0.75 | 254 | 52.8% | -0.136 | -34.52 | 0.73 | 11 | 37.45 |
 | BTC-PERP | 1 | 230 | 44.8% | -0.164 | -37.63 | 0.72 | 11 | 40.99 |
 | BTC-PERP | 1.5 | 183 | 31.1% | -0.28 | -51.17 | 0.62 | 12 | 52.44 |
 | BTC-PERP | 2 | 166 | 25.9% | -0.282 | -46.88 | 0.64 | 13 | 49.94 |
-| NDX-USD-PERP | data: 7125 candles from 2026-12-02 | | | | | | | |
+| NDX-USD-PERP | data: 7126 candles from 2026-12-02 | | | | | | | |
 | NDX-USD-PERP | liq | 85 | 28.2% | 0.071 | 6 | 1.09 | 13 | 16.16 |
 | NDX-USD-PERP | 0.5 | 180 | 67.2% | -0.029 | -5.18 | 0.92 | 6 | 17.03 |
 | NDX-USD-PERP | 0.75 | 159 | 56.6% | -0.047 | -7.45 | 0.9 | 6 | 23.81 |
 | NDX-USD-PERP | 1 | 144 | 49.3% | -0.051 | -7.34 | 0.9 | 6 | 22.28 |
 | NDX-USD-PERP | 1.5 | 121 | 42.1% | 0.017 | 2.04 | 1.03 | 6 | 18.83 |
 | NDX-USD-PERP | 2 | 105 | 32.4% | -0.066 | -6.89 | 0.91 | 10 | 18.3 |
-| CL-PERP | data: 7139 candles from 2026-12-02 | | | | | | | |
+| CL-PERP | data: 7140 candles from 2026-12-02 | | | | | | | |
 | CL-PERP | liq | 72 | 25% | -0.278 | -20 | 0.64 | 27 | 31.81 |
 | CL-PERP | 0.5 | 153 | 62.7% | -0.097 | -14.81 | 0.75 | 4 | 21.12 |
 | CL-PERP | 0.75 | 143 | 56.6% | -0.047 | -6.68 | 0.9 | 4 | 14.27 |
 | CL-PERP | 1 | 128 | 49.2% | -0.045 | -5.7 | 0.91 | 5 | 13.43 |
 | CL-PERP | 1.5 | 111 | 44.1% | 0.058 | 6.42 | 1.1 | 5 | 10.18 |
 | CL-PERP | 2 | 92 | 38% | 0.091 | 8.4 | 1.14 | 6 | 7.75 |
-| GC-PERP | data: 7169 candles from 2026-12-02 | | | | | | | |
+| GC-PERP | data: 7170 candles from 2026-12-02 | | | | | | | |
 | GC-PERP | liq | 76 | 22.4% | -0.063 | -4.78 | 0.92 | 13 | 21.86 |
 | GC-PERP | 0.5 | 177 | 63.3% | -0.091 | -16.08 | 0.76 | 7 | 23.8 |
 | GC-PERP | 0.75 | 163 | 54.6% | -0.086 | -14.02 | 0.82 | 13 | 22.44 |
 | GC-PERP | 1 | 157 | 48.4% | -0.073 | -11.38 | 0.87 | 13 | 22.84 |
 | GC-PERP | 1.5 | 144 | 41.7% | -0.003 | -0.47 | 0.99 | 13 | 15.37 |
 | GC-PERP | 2 | 121 | 34.7% | -0.003 | -0.31 | 1 | 13 | 15.33 |
-| SPX-USD-PERP | data: 7125 candles from 2026-12-02 | | | | | | | |
+| SPX-USD-PERP | data: 7126 candles from 2026-12-02 | | | | | | | |
 | SPX-USD-PERP | liq | 76 | 15.8% | -0.458 | -34.83 | 0.49 | 12 | 36.38 |
 | SPX-USD-PERP | 0.5 | 156 | 62.2% | -0.124 | -19.3 | 0.69 | 3 | 22.89 |
 | SPX-USD-PERP | 0.75 | 140 | 49.3% | -0.194 | -27.18 | 0.64 | 5 | 33.84 |
@@ -182,31 +182,31 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 
 | Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
 |---|---|---|---|---|---|---|---|---|
-| BTC-PERP | data: 9246 candles from 2026-12-03 | | | | | | | |
+| BTC-PERP | data: 9247 candles from 2026-12-03 | | | | | | | |
 | BTC-PERP | 0.5 | 95 | 60% | -0.422 | -40.09 | 0.34 | 5 | 41.71 |
 | BTC-PERP | 0.75 | 95 | 55.8% | -0.346 | -32.84 | 0.49 | 5 | 35.46 |
 | BTC-PERP | 1 | 93 | 51.6% | -0.292 | -27.17 | 0.6 | 7 | 31.26 |
 | BTC-PERP | 1.5 | 93 | 44.1% | -0.222 | -20.66 | 0.72 | 7 | 28.37 |
 | BTC-PERP | 2 | 92 | 40.2% | -0.12 | -11.01 | 0.86 | 7 | 24.72 |
-| NDX-USD-PERP | data: 7125 candles from 2026-12-02 | | | | | | | |
+| NDX-USD-PERP | data: 7126 candles from 2026-12-02 | | | | | | | |
 | NDX-USD-PERP | 0.5 | 78 | 62.8% | -0.275 | -21.41 | 0.46 | 4 | 25.26 |
 | NDX-USD-PERP | 0.75 | 78 | 59% | -0.185 | -14.43 | 0.66 | 4 | 21.48 |
 | NDX-USD-PERP | 1 | 76 | 51.3% | -0.188 | -14.27 | 0.71 | 5 | 26.1 |
 | NDX-USD-PERP | 1.5 | 76 | 47.4% | -0.03 | -2.29 | 0.96 | 5 | 19.71 |
 | NDX-USD-PERP | 2 | 73 | 42.5% | 0.06 | 4.35 | 1.08 | 7 | 21.02 |
-| CL-PERP | data: 7139 candles from 2026-12-02 | | | | | | | |
+| CL-PERP | data: 7140 candles from 2026-12-02 | | | | | | | |
 | CL-PERP | 0.5 | 83 | 53% | -234.968 | -19502.34 | 0 | 7 | 19505.65 |
 | CL-PERP | 0.75 | 83 | 47% | -234.966 | -19502.17 | 0 | 7 | 19502.89 |
 | CL-PERP | 1 | 83 | 42.2% | -234.974 | -19502.87 | 0 | 10 | 19504.37 |
 | CL-PERP | 1.5 | 83 | 37.3% | -234.845 | -19492.16 | 0 | 10 | 19496.34 |
 | CL-PERP | 2 | 83 | 34.9% | -178.386 | -14806.02 | 0.15 | 10 | 16144.75 |
-| GC-PERP | data: 7169 candles from 2026-12-02 | | | | | | | |
+| GC-PERP | data: 7170 candles from 2026-12-02 | | | | | | | |
 | GC-PERP | 0.5 | 79 | 63.3% | -0.286 | -22.62 | 0.45 | 5 | 24.36 |
 | GC-PERP | 0.75 | 79 | 58.2% | -0.215 | -16.95 | 0.63 | 7 | 19.24 |
 | GC-PERP | 1 | 79 | 50.6% | -0.217 | -17.11 | 0.67 | 7 | 20.64 |
 | GC-PERP | 1.5 | 77 | 46.8% | -0.063 | -4.89 | 0.91 | 7 | 11.37 |
 | GC-PERP | 2 | 76 | 43.4% | 0.064 | 4.83 | 1.09 | 7 | 10.61 |
-| SPX-USD-PERP | data: 7125 candles from 2026-12-02 | | | | | | | |
+| SPX-USD-PERP | data: 7126 candles from 2026-12-02 | | | | | | | |
 | SPX-USD-PERP | 0.5 | 84 | 65.5% | -0.395 | -33.21 | 0.32 | 2 | 33.85 |
 | SPX-USD-PERP | 0.75 | 84 | 59.5% | -0.331 | -27.78 | 0.48 | 3 | 28.54 |
 | SPX-USD-PERP | 1 | 84 | 53.6% | -0.303 | -25.49 | 0.57 | 4 | 27.37 |
@@ -247,7 +247,7 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 
 | Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
 |---|---|---|---|---|---|---|---|---|
-| NDX-USD-PERP | data: 13355 candles from 2026-09-30 | | | | | | | |
+| NDX-USD-PERP | data: 13356 candles from 2026-09-30 | | | | | | | |
 | NDX-USD-PERP | liq | 10 | 50% | 1.013 | 10.13 | 3.01 | 2 | 2.03 |
 | NDX-USD-PERP | 0.5 | 10 | 50% | 1.013 | 10.13 | 3.01 | 2 | 2.03 |
 | NDX-USD-PERP | 0.75 | 10 | 50% | 1.013 | 10.13 | 3.01 | 2 | 2.03 |
@@ -259,35 +259,35 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 
 | Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
 |---|---|---|---|---|---|---|---|---|
-| BTC-PERP | data: 17113 candles from 2026-10-11 | | | | | | | |
+| BTC-PERP | data: 17114 candles from 2026-10-11 | | | | | | | |
 | BTC-PERP | liq | 52 | 21.2% | 0.127 | 6.58 | 1.14 | 10 | 17.92 |
 | BTC-PERP | 1 | 52 | 44.2% | -0.266 | -13.85 | 0.59 | 5 | 15.6 |
 | BTC-PERP | 2 | 52 | 32.7% | -0.17 | -8.85 | 0.78 | 6 | 14.21 |
 | BTC-PERP | 3 | 52 | 30.8% | 0.005 | 0.26 | 1.01 | 7 | 11.81 |
 | BTC-PERP | 5 | 52 | 25% | -0.035 | -1.81 | 0.96 | 9 | 11.21 |
 | BTC-PERP | 10 | 52 | 23.1% | 0.331 | 17.19 | 1.37 | 10 | 12.21 |
-| NDX-USD-PERP | data: 13355 candles from 2026-09-30 | | | | | | | |
+| NDX-USD-PERP | data: 13356 candles from 2026-09-30 | | | | | | | |
 | NDX-USD-PERP | liq | 41 | 26.8% | 0.073 | 3 | 1.1 | 12 | 11.46 |
 | NDX-USD-PERP | 1 | 41 | 46.3% | -0.073 | -2.99 | 0.86 | 5 | 8.5 |
 | NDX-USD-PERP | 2 | 41 | 36.6% | 0.074 | 3.05 | 1.12 | 9 | 8.5 |
 | NDX-USD-PERP | 3 | 41 | 26.8% | -0.059 | -2.41 | 0.92 | 12 | 11.51 |
 | NDX-USD-PERP | 5 | 41 | 26.8% | 0.09 | 3.69 | 1.13 | 12 | 11.46 |
 | NDX-USD-PERP | 10 | 41 | 26.8% | 0.073 | 3 | 1.1 | 12 | 11.46 |
-| CL-PERP | data: 13391 candles from 2026-09-30 | | | | | | | |
+| CL-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
 | CL-PERP | liq | 47 | 21.3% | 0.592 | 27.83 | 1.75 | 11 | 10.67 |
 | CL-PERP | 1 | 47 | 48.9% | -0.042 | -1.96 | 0.92 | 6 | 9.5 |
 | CL-PERP | 2 | 47 | 40.4% | 0.192 | 9.04 | 1.32 | 6 | 6.49 |
 | CL-PERP | 3 | 47 | 38.3% | 0.459 | 21.58 | 1.73 | 6 | 6.12 |
 | CL-PERP | 5 | 47 | 27.7% | 0.473 | 22.25 | 1.64 | 8 | 8.14 |
 | CL-PERP | 10 | 47 | 21.3% | 0.619 | 29.11 | 1.78 | 11 | 10.67 |
-| GC-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
+| GC-PERP | data: 13393 candles from 2026-09-30 | | | | | | | |
 | GC-PERP | liq | 48 | 27.1% | 0.22 | 10.56 | 1.29 | 6 | 8.69 |
 | GC-PERP | 1 | 48 | 58.3% | 0.127 | 6.09 | 1.29 | 4 | 4.68 |
 | GC-PERP | 2 | 48 | 39.6% | 0.148 | 7.09 | 1.23 | 6 | 6.15 |
 | GC-PERP | 3 | 48 | 33.3% | 0.282 | 13.55 | 1.41 | 6 | 6.25 |
 | GC-PERP | 5 | 48 | 29.2% | 0.472 | 22.66 | 1.64 | 6 | 6.15 |
 | GC-PERP | 10 | 48 | 27.1% | 0.288 | 13.83 | 1.38 | 6 | 8.69 |
-| SPX-USD-PERP | data: 13358 candles from 2026-09-30 | | | | | | | |
+| SPX-USD-PERP | data: 13359 candles from 2026-09-30 | | | | | | | |
 | SPX-USD-PERP | liq | 41 | 24.4% | 0.225 | 9.22 | 1.29 | 9 | 9.27 |
 | SPX-USD-PERP | 1 | 41 | 51.2% | -0.02 | -0.81 | 0.96 | 5 | 6.38 |
 | SPX-USD-PERP | 2 | 41 | 41.5% | 0.2 | 8.19 | 1.33 | 9 | 10.4 |
@@ -299,35 +299,35 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 
 | Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
 |---|---|---|---|---|---|---|---|---|
-| BTC-PERP | data: 17113 candles from 2026-10-11 | | | | | | | |
+| BTC-PERP | data: 17114 candles from 2026-10-11 | | | | | | | |
 | BTC-PERP | liq | 54 | 11.1% | -0.107 | -5.76 | 0.9 | 21 | 26.43 |
 | BTC-PERP | 1 | 54 | 50% | -0.226 | -12.22 | 0.64 | 3 | 17.46 |
 | BTC-PERP | 2 | 54 | 35.2% | -0.171 | -9.22 | 0.78 | 6 | 14.79 |
 | BTC-PERP | 3 | 54 | 27.8% | -0.167 | -9 | 0.81 | 10 | 17.57 |
 | BTC-PERP | 5 | 54 | 16.7% | -0.355 | -19.15 | 0.65 | 13 | 23.98 |
 | BTC-PERP | 10 | 54 | 13% | -0.114 | -6.15 | 0.89 | 21 | 26.43 |
-| NDX-USD-PERP | data: 13355 candles from 2026-09-30 | | | | | | | |
+| NDX-USD-PERP | data: 13356 candles from 2026-09-30 | | | | | | | |
 | NDX-USD-PERP | liq | 43 | 14% | 0.458 | 19.69 | 1.49 | 10 | 14.27 |
 | NDX-USD-PERP | 1 | 43 | 34.9% | -0.376 | -16.17 | 0.46 | 6 | 16.17 |
 | NDX-USD-PERP | 2 | 43 | 30.2% | -0.167 | -7.17 | 0.77 | 9 | 13.65 |
 | NDX-USD-PERP | 3 | 43 | 27.9% | 0.042 | 1.83 | 1.06 | 9 | 12.65 |
 | NDX-USD-PERP | 5 | 43 | 20.9% | 0.122 | 5.26 | 1.14 | 9 | 13.22 |
 | NDX-USD-PERP | 10 | 43 | 18.6% | 0.675 | 29.01 | 1.77 | 10 | 14.27 |
-| CL-PERP | data: 13391 candles from 2026-09-30 | | | | | | | |
+| CL-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
 | CL-PERP | liq | 44 | 6.8% | -0.643 | -28.29 | 0.37 | 27 | 32.6 |
 | CL-PERP | 1 | 44 | 40.9% | -0.281 | -12.37 | 0.57 | 5 | 14.61 |
 | CL-PERP | 2 | 44 | 20.5% | -0.486 | -21.37 | 0.45 | 12 | 22.07 |
 | CL-PERP | 3 | 44 | 15.9% | -0.463 | -20.37 | 0.5 | 17 | 24.41 |
 | CL-PERP | 5 | 44 | 13.6% | -0.281 | -12.37 | 0.71 | 17 | 19.65 |
 | CL-PERP | 10 | 44 | 6.8% | -0.637 | -28.01 | 0.38 | 27 | 32.6 |
-| GC-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
+| GC-PERP | data: 13393 candles from 2026-09-30 | | | | | | | |
 | GC-PERP | liq | 44 | 15.9% | 0.301 | 13.26 | 1.33 | 14 | 14.61 |
 | GC-PERP | 1 | 44 | 50% | -0.074 | -3.28 | 0.86 | 5 | 8.37 |
 | GC-PERP | 2 | 44 | 36.4% | 0.016 | 0.72 | 1.02 | 7 | 7.5 |
 | GC-PERP | 3 | 44 | 29.5% | 0.107 | 4.72 | 1.14 | 10 | 10.4 |
 | GC-PERP | 5 | 44 | 22.7% | 0.203 | 8.94 | 1.24 | 13 | 13.5 |
 | GC-PERP | 10 | 44 | 18.2% | 0.46 | 20.25 | 1.52 | 13 | 13.5 |
-| SPX-USD-PERP | data: 13358 candles from 2026-09-30 | | | | | | | |
+| SPX-USD-PERP | data: 13359 candles from 2026-09-30 | | | | | | | |
 | SPX-USD-PERP | liq | 45 | 11.1% | -0.602 | -27.07 | 0.41 | 14 | 27.07 |
 | SPX-USD-PERP | 1 | 45 | 28.9% | -0.579 | -26.04 | 0.31 | 7 | 26.04 |
 | SPX-USD-PERP | 2 | 45 | 20% | -0.556 | -25.04 | 0.41 | 8 | 25.04 |
@@ -339,35 +339,21 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 
 | Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
 |---|---|---|---|---|---|---|---|---|
-| BTC-PERP | data: 17113 candles from 2026-10-11 | | | | | | | |
-| BTC-PERP | liq | 42 | 31% | 0.165 | 6.94 | 1.27 | 6 | 5.75 |
-| BTC-PERP | 1 | 42 | 33.3% | -0.282 | -11.86 | 0.53 | 6 | 11.86 |
-| BTC-PERP | 2 | 42 | 33.3% | -0.018 | -0.75 | 0.97 | 6 | 6.1 |
-| BTC-PERP | 3 | 42 | 31% | -0.006 | -0.27 | 0.99 | 6 | 5.75 |
-| BTC-PERP | 5 | 42 | 31% | 0.037 | 1.53 | 1.06 | 6 | 5.75 |
-| BTC-PERP | 10 | 42 | 31% | 0.132 | 5.53 | 1.21 | 6 | 5.75 |
-| NDX-USD-PERP | data: 13355 candles from 2026-09-30 | | | | | | | |
+| NDX-USD-PERP | data: 13356 candles from 2026-09-30 | | | | | | | |
 | NDX-USD-PERP | liq | 29 | 37.9% | 0.251 | 7.28 | 1.43 | 4 | 5.02 |
 | NDX-USD-PERP | 1 | 29 | 51.7% | 0.049 | 1.43 | 1.11 | 3 | 3.12 |
 | NDX-USD-PERP | 2 | 29 | 41.4% | 0.162 | 4.71 | 1.3 | 4 | 4.06 |
 | NDX-USD-PERP | 3 | 29 | 41.4% | 0.406 | 11.77 | 1.75 | 4 | 4.01 |
 | NDX-USD-PERP | 5 | 29 | 37.9% | 0.376 | 10.9 | 1.65 | 4 | 5.02 |
 | NDX-USD-PERP | 10 | 29 | 37.9% | 0.251 | 7.28 | 1.43 | 4 | 5.02 |
-| CL-PERP | data: 13391 candles from 2026-09-30 | | | | | | | |
-| CL-PERP | liq | 44 | 38.6% | 0.021 | 0.92 | 1.03 | 8 | 10.04 |
-| CL-PERP | 1 | 44 | 50% | -0.017 | -0.74 | 0.97 | 5 | 6.1 |
-| CL-PERP | 2 | 44 | 38.6% | 0.056 | 2.47 | 1.09 | 8 | 9.78 |
-| CL-PERP | 3 | 44 | 38.6% | 0.015 | 0.68 | 1.03 | 8 | 10.04 |
-| CL-PERP | 5 | 44 | 38.6% | 0.022 | 0.98 | 1.04 | 8 | 10.04 |
-| CL-PERP | 10 | 44 | 38.6% | 0.021 | 0.92 | 1.03 | 8 | 10.04 |
-| GC-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
+| GC-PERP | data: 13393 candles from 2026-09-30 | | | | | | | |
 | GC-PERP | liq | 24 | 54.2% | 0.381 | 9.15 | 1.89 | 4 | 5.25 |
 | GC-PERP | 1 | 24 | 54.2% | 0.059 | 1.42 | 1.14 | 4 | 5.22 |
 | GC-PERP | 2 | 24 | 54.2% | 0.24 | 5.76 | 1.56 | 4 | 5.25 |
 | GC-PERP | 3 | 24 | 54.2% | 0.319 | 7.66 | 1.75 | 4 | 5.25 |
 | GC-PERP | 5 | 24 | 54.2% | 0.391 | 9.39 | 1.92 | 4 | 5.25 |
 | GC-PERP | 10 | 24 | 54.2% | 0.381 | 9.15 | 1.89 | 4 | 5.25 |
-| SPX-USD-PERP | data: 13358 candles from 2026-09-30 | | | | | | | |
+| SPX-USD-PERP | data: 13359 candles from 2026-09-30 | | | | | | | |
 | SPX-USD-PERP | liq | 33 | 39.4% | 0.412 | 13.59 | 1.68 | 6 | 5.69 |
 | SPX-USD-PERP | 1 | 33 | 57.6% | 0.13 | 4.3 | 1.3 | 3 | 3.16 |
 | SPX-USD-PERP | 2 | 33 | 42.4% | 0.205 | 6.76 | 1.35 | 5 | 5.08 |
@@ -379,27 +365,27 @@ R = the amount risked on a trade. +1R means you made what you risked, and -1R me
 
 | Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |
 |---|---|---|---|---|---|---|---|---|
-| BTC-PERP | data: 17113 candles from 2026-10-11 | | | | | | | |
+| BTC-PERP | data: 17114 candles from 2026-10-11 | | | | | | | |
 | BTC-PERP | liq | 11 | 9.1% | -0.12 | -1.33 | 0.88 | 5 | 6.19 |
 | BTC-PERP | 1 | 11 | 54.5% | -0.053 | -0.59 | 0.9 | 3 | 4.19 |
 | BTC-PERP | 1.5 | 11 | 45.5% | -0.008 | -0.09 | 0.99 | 3 | 3.69 |
 | BTC-PERP | 2 | 11 | 18.2% | -0.599 | -6.59 | 0.37 | 5 | 7.48 |
-| NDX-USD-PERP | data: 13355 candles from 2026-09-30 | | | | | | | |
+| NDX-USD-PERP | data: 13356 candles from 2026-09-30 | | | | | | | |
 | NDX-USD-PERP | liq | 16 | 6.3% | -0.575 | -9.2 | 0.41 | 8 | 9.2 |
 | NDX-USD-PERP | 1 | 16 | 37.5% | -0.29 | -4.63 | 0.55 | 4 | 4.63 |
 | NDX-USD-PERP | 1.5 | 16 | 18.8% | -0.571 | -9.14 | 0.32 | 6 | 9.14 |
 | NDX-USD-PERP | 2 | 16 | 18.8% | -0.477 | -7.64 | 0.43 | 6 | 7.64 |
-| CL-PERP | data: 13391 candles from 2026-09-30 | | | | | | | |
+| CL-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
 | CL-PERP | liq | 16 | 37.5% | 0.973 | 15.57 | 2.52 | 7 | 7.13 |
 | CL-PERP | 1 | 16 | 50% | -0.019 | -0.3 | 0.96 | 5 | 5.13 |
 | CL-PERP | 1.5 | 16 | 43.8% | 0.07 | 1.12 | 1.12 | 5 | 5.1 |
 | CL-PERP | 2 | 16 | 43.8% | 0.286 | 4.58 | 1.5 | 5 | 5.1 |
-| GC-PERP | data: 13392 candles from 2026-09-30 | | | | | | | |
+| GC-PERP | data: 13393 candles from 2026-09-30 | | | | | | | |
 | GC-PERP | liq | 7 | 28.6% | 1.914 | 13.4 | 3.59 | 4 | 4.15 |
 | GC-PERP | 1 | 7 | 71.4% | 0.393 | 2.75 | 2.34 | 1 | 1.11 |
 | GC-PERP | 1.5 | 7 | 42.9% | 0.038 | 0.27 | 1.06 | 2 | 2.07 |
 | GC-PERP | 2 | 7 | 42.9% | 0.256 | 1.8 | 1.44 | 2 | 2.07 |
-| SPX-USD-PERP | data: 13358 candles from 2026-09-30 | | | | | | | |
+| SPX-USD-PERP | data: 13359 candles from 2026-09-30 | | | | | | | |
 | SPX-USD-PERP | liq | 17 | 23.5% | -0.121 | -2.06 | 0.85 | 8 | 8.38 |
 | SPX-USD-PERP | 1 | 17 | 64.7% | 0.229 | 3.89 | 1.61 | 2 | 2.38 |
 | SPX-USD-PERP | 1.5 | 17 | 47.1% | 0.111 | 1.89 | 1.2 | 5 | 5.88 |
