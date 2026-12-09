@@ -11,23 +11,26 @@ const RR_GRID = [0.5, 0.75, 1, 1.5, 2];
 
 async function history(symbol, interval) {
   const step = INTERVAL_MS[interval];
-  const end = Date.now();
-  let start = end - (DAYS[interval] || 90) * 864e5;
+  const oldest = Date.now() - (DAYS[interval] || 90) * 864e5;
   const map = new Map();
-  let guard = 0;
-  while (start < end && guard++ < 200) {
-    const chunkEnd = Math.min(start + step * 500, end);
-    const { data } = await getJson("/klines", { symbol, interval, startTime: start, endTime: chunkEnd, limit: 500 });
+  let endTime = Date.now();
+  for (let guard = 0; guard < 60 && endTime > oldest; guard++) {
+    // Vest returns the newest candles up to endTime, so page backwards
+    const { data } = await getJson("/klines", { symbol, interval, endTime, limit: 1000 });
     const rows = Array.isArray(data) ? data : (data.klines || data.candles || data.data || []);
+    let added = 0, minT = Infinity;
     for (const r of rows) {
       const k = Array.isArray(r)
         ? { t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4] }
         : { t: +(r.openTime ?? r.t), o: +r.open, h: +r.high, l: +r.low, c: +r.close };
-      if (Number.isFinite(k.c) && k.t + step <= end) map.set(k.t, k);
+      if (!Number.isFinite(k.c) || k.t + step > Date.now()) continue;
+      if (!map.has(k.t)) { map.set(k.t, k); added++; }
+      minT = Math.min(minT, k.t);
     }
-    start = chunkEnd;
+    if (!added || !Number.isFinite(minT)) break; // no older data available
+    endTime = minT - 1;
   }
-  return [...map.values()].sort((a, b) => a.t - b.t);
+  return [...map.values()].filter((k) => k.t >= oldest).sort((a, b) => a.t - b.t);
 }
 
 function simulate(candles, st, rr, feeRate) {
@@ -90,13 +93,14 @@ const md = [`# Backtest results`, ``, `Generated ${out.generated}. Fees are incl
 // test every strategy, including ones switched off for alerts
 for (const st of strategiesFrom({ ...cfg, strategies: (cfg.strategies || [{}]).map((x) => ({ ...x, enabled: true })) })) {
   const block = { strategy: st.strategyName, interval: st.interval, days: DAYS[st.interval], markets: {} };
-  md.push(`## ${st.strategyName} (${st.interval}, last ${DAYS[st.interval]} days)`, ``);
+  md.push(`## ${st.strategyName} (${st.interval})`, ``);
   md.push(`| Market | Target (R) | Trades | Win rate | Avg R | Total R | Profit factor | Worst losing streak | Max drawdown (R) |`, `|---|---|---|---|---|---|---|---|---|`);
   for (const sym of st.markets) {
     let candles;
     try { candles = await history(sym, st.interval); }
     catch (e) { md.push(`| ${sym} | error: ${e.message} | | | | | | | |`); continue; }
     block.markets[sym] = { candles: candles.length, from: candles[0] && new Date(candles[0].t).toISOString(), byTarget: {} };
+    md.push(`| ${sym} | data: ${candles.length} candles from ${candles[0] ? new Date(candles[0].t).toISOString().slice(0, 10) : "-"} | | | | | | | |`);
     for (const rr of RR_GRID) {
       const s = stats(simulate(candles, st, rr, fees[sym] || 0));
       block.markets[sym].byTarget[rr] = s;
