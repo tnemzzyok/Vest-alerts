@@ -495,8 +495,9 @@ function orbSignal(candles, cfg) {
   const n = candles.length - 1;
   const clk = candles.map((k) => nyClock(k.t));
   const today = clk[n].tradingDay;
-  const first = clk.findIndex((x, i) => x.tradingDay === today && x.mins === 9 * 60 + 30);
-  if (first < 0) return { dir: null, reason: "waiting for the 9:30 New York open" };
+  const openM = cfg.openMinutes ?? 9 * 60 + 30;
+  const first = clk.findIndex((x, i) => x.tradingDay === today && x.mins === openM);
+  if (first < 0) return { dir: null, reason: `waiting for the ${cfg.sessionName || "New York"} open` };
   const s = first; // signal candle = the 9:30-9:35 candle
   if (n - s >= cfg.freshBars || n < s) return { dir: null, reason: "today's opening range trade has already been sent" };
   const k = candles[s], range = k.h - k.l;
@@ -504,8 +505,53 @@ function orbSignal(candles, cfg) {
   return k.c > k.o ? { dir: "LONG", bar: s, stop: k.l } : { dir: "SHORT", bar: s, stop: k.h };
 }
 
+// ---------- Asian range + London open (breakout or fakeout) ----------
+// Asian range = 7 pm - 3 am New York time. From the London open (3 am) to 8 am NY:
+//  breakout: first 5m close outside the range -> trade that way, stop at the range middle
+//  fakeout:  price pushes outside the range, then a 5m candle closes back inside -> trade the
+//            reversal, stop past the push, target the other side of the range
+function asiaRangeSignal(candles, cfg) {
+  const n = candles.length - 1;
+  const clk = candles.map((k) => nyClock(k.t));
+  const today = clk[n].tradingDay;
+  const asia = [], lon = [];
+  for (let i = 0; i <= n; i++) {
+    if (clk[i].tradingDay !== today) continue;
+    const m = clk[i].mins;
+    if (m >= 19 * 60 || m < 3 * 60) asia.push(i);
+    else if (m < 8 * 60) lon.push(i);
+  }
+  if (asia.length < 60) return { dir: null, reason: "Asian range not complete yet" };
+  if (!lon.length) return { dir: null, reason: "waiting for the London open" };
+  const top = Math.max(...asia.map((i) => candles[i].h)), bot = Math.min(...asia.map((i) => candles[i].l));
+  const mid = (top + bot) / 2;
+  if (cfg.mode === "breakout") {
+    const s = lon.find((i) => candles[i].c > top || candles[i].c < bot);
+    if (s === undefined) return { dir: null, reason: "no close outside the Asian range yet" };
+    if (n - s >= cfg.freshBars) return { dir: null, reason: "today's London breakout already sent" };
+    return candles[s].c > top ? { dir: "LONG", bar: s, stop: mid, range: [bot, top] } : { dir: "SHORT", bar: s, stop: mid, range: [bot, top] };
+  }
+  // fakeout
+  let pushedUp = null, pushedDn = null;
+  for (const i of lon) {
+    const k = candles[i];
+    if (k.h > top) pushedUp = pushedUp === null ? k.h : Math.max(pushedUp, k.h);
+    if (k.l < bot) pushedDn = pushedDn === null ? k.l : Math.min(pushedDn, k.l);
+    if (pushedUp !== null && k.c < top && k.c > bot && k.c < k.o) {
+      if (n - i >= cfg.freshBars) return { dir: null, reason: "today's London fakeout already sent" };
+      return { dir: "SHORT", bar: i, stop: pushedUp * (1 + 0.0002), target: bot, range: [bot, top] };
+    }
+    if (pushedDn !== null && k.c > bot && k.c < top && k.c > k.o) {
+      if (n - i >= cfg.freshBars) return { dir: null, reason: "today's London fakeout already sent" };
+      return { dir: "LONG", bar: i, stop: pushedDn * (1 - 0.0002), target: top, range: [bot, top] };
+    }
+    if (k.c > top || k.c < bot) return { dir: null, reason: "London broke the Asian range for real — no fakeout" };
+  }
+  return { dir: null, reason: "no push outside the Asian range yet" };
+}
+
 export function findSetup(symbol, candles, cfg, livePrice) {
-  const need = (cfg.type === "orb" ? 2 : cfg.type === "tjr" ? 300 : cfg.type === "ha-doji" || cfg.type === "donchian" ? (cfg.trendEma || 100) : cfg.type ? 30 : cfg.slowEma) + cfg.freshBars + 5;
+  const need = (cfg.type === "asia-range" ? 100 : cfg.type === "orb" ? 2 : cfg.type === "tjr" ? 300 : cfg.type === "ha-doji" || cfg.type === "donchian" ? (cfg.trendEma || 100) : cfg.type ? 30 : cfg.slowEma) + cfg.freshBars + 5;
   if (candles.length < need) return { symbol, setup: null, reason: `only ${candles.length} candles, need ${need}` };
   const closes = candles.map((k) => k.c);
   const fast = ema(closes, cfg.fastEma);
@@ -515,7 +561,13 @@ export function findSetup(symbol, candles, cfg, livePrice) {
 
   let dir = null, crossBar = null, vwapApprox = false, fixedStop = null, slcInfo = null, fixedTarget = null;
   let tjrInfo = null;
-  if (cfg.type === "orb") {
+  let asiaInfo = null;
+  if (cfg.type === "asia-range") {
+    const sig = asiaRangeSignal(candles, cfg);
+    if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
+    dir = sig.dir; crossBar = sig.bar; fixedStop = sig.stop; asiaInfo = sig;
+    if (sig.target !== undefined && cfg.targetMode !== "fixedR") fixedTarget = sig.target;
+  } else if (cfg.type === "orb") {
     const sig = orbSignal(candles, cfg);
     if (!sig.dir) return { symbol, setup: null, reason: sig.reason };
     dir = sig.dir; crossBar = sig.bar; fixedStop = sig.stop;
@@ -603,8 +655,12 @@ export function findSetup(symbol, candles, cfg, livePrice) {
       signalCandleTime: new Date(candles[crossBar].t).toISOString(),
       signalClosedAt: candles[crossBar].closeT,
       vwapApprox: vwapApprox || undefined,
-      why: (cfg.type === "orb"
-        ? `Opening range breakout: the first 5-minute candle after the New York open closed ${dir === "LONG" ? "green" : "red"}. Stop at its ${dir === "LONG" ? "low" : "high"}; target ${cfg.rewardRisk}R or close the trade at 4 pm New York.`
+      why: (cfg.type === "asia-range"
+        ? (cfg.mode === "breakout"
+          ? `London breakout: a 5m candle closed ${dir === "LONG" ? "above" : "below"} the Asian range (${round(asiaInfo.range[0], dp)}–${round(asiaInfo.range[1], dp)}). Stop at the middle of the range; target ${cfg.rewardRisk}R or close by the London close.`
+          : `London fakeout: price pushed ${dir === "LONG" ? "below" : "above"} the Asian range then closed back inside. Stop past the push; target the other side of the range.`)
+        : cfg.type === "orb"
+        ? `Opening range breakout: the first 5-minute candle after the ${cfg.sessionName || "New York"} open closed ${dir === "LONG" ? "green" : "red"}. Stop at its ${dir === "LONG" ? "low" : "high"}; target ${cfg.rewardRisk}R or close the trade at ${cfg.closeLabel || "4 pm New York"}.`
         : cfg.type === "tjr"
         ? `TJR model: ${tjrInfo.detail}, entered on the rejection. Stop past the sweep; target ${fixedTarget !== null ? "the next session/day " + (dir === "LONG" ? "high" : "low") : cfg.rewardRisk + "R"}.`
         : cfg.type === "donchian"
@@ -619,7 +675,7 @@ export function findSetup(symbol, candles, cfg, livePrice) {
         ? `Price crossed ${dir === "LONG" ? "back above" : "back below"} the ${cfg.fastEma || 9} EMA while ${dir === "LONG" ? "above" : "below"} VWAP on the ${cfg.interval} chart` + (vwapApprox ? " (VWAP approximated: no volume data)" : "")
         : `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart` +
           (cfg.trendEma ? `, with price on the right side of the ${cfg.trendEma} EMA` : "")) +
-        (["slc", "po3", "ha-doji", "donchian", "tjr", "orb"].includes(cfg.type) ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
+        (["slc", "po3", "ha-doji", "donchian", "tjr", "orb", "asia-range"].includes(cfg.type) ? "" : `; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.`) +
         (highVol ? " Volatility is high, so risk is cut." : ""),
     },
   };
