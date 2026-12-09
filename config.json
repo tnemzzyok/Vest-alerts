@@ -1,0 +1,21 @@
+{
+  "accountSize": 500,
+  "riskPercent": 0.4,
+  "highVolRiskPercent": 0.2,
+  "markets": [
+    "BTC-PERP",
+    "NDX-USD-PERP",
+    "CL-PERP",
+    "GC-PERP",
+    "SPX-USD-PERP"
+  ],
+  "interval": "1h",
+  "fastEma": 20,
+  "slowEma": 50,
+  "atrPeriod": 14,
+  "stopAtr": 1.5,
+  "rewardRisk": 2,
+  "freshBars": 3,
+  "maxLeverage": 10,
+  "maxDrawdown": 10
+}

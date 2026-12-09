@@ -1,0 +1,23 @@
+name: Vest alerts
+on:
+  schedule:
+    - cron: "3 * * * *"   # 3 minutes past every hour, just after each 1h candle closes
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Send a test notification only"
+        type: boolean
+        default: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check markets
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: node cloud-check.js ${{ inputs.test && '--test' || '' }}

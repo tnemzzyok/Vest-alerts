@@ -1,0 +1,242 @@
+// Shared Vest data + setup-finding logic used by the MCP server and the alert watcher.
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+export const BASES = [
+  process.env.VEST_API_BASE || "https://api-gateway.hz.vestmarkets.com/v3",
+  "https://server-prod.hz.vestmarkets.com/v2",
+];
+
+export const ALIASES = {
+  bitcoin: "BTC-PERP", btc: "BTC-PERP",
+  ethereum: "ETH-PERP", eth: "ETH-PERP",
+  solana: "SOL-PERP", sol: "SOL-PERP",
+  nasdaq: "NDX-USD-PERP", ndx: "NDX-USD-PERP", nasdaq100: "NDX-USD-PERP",
+  sp500: "SPX-USD-PERP", "s&p": "SPX-USD-PERP", "s&p500": "SPX-USD-PERP", spx: "SPX-USD-PERP",
+  dow: "YM-USD-PERP", russell: "RTY-USD-PERP",
+  oil: "CL-PERP", wti: "CL-PERP", crude: "CL-PERP", brent: "BZ-PERP",
+  gold: "GC-PERP", silver: "SI-PERP", copper: "HG-PERP", platinum: "PL-PERP",
+  natgas: "NG-PERP", gas: "NG-PERP",
+  eurusd: "EUR-USD-PERP", gbpusd: "GBP-USD-PERP", audusd: "AUD-USD-PERP",
+  usdjpy: "JPY-USD-PERP", jpy: "JPY-USD-PERP",
+};
+
+export const NICE_NAMES = {
+  "BTC-PERP": "Bitcoin", "NDX-USD-PERP": "Nasdaq 100", "SPX-USD-PERP": "S&P 500",
+  "CL-PERP": "Oil (WTI)", "GC-PERP": "Gold",
+};
+
+export function resolveSymbol(input) {
+  if (!input) return input;
+  const key = input.trim().toLowerCase().replace(/\s+/g, "");
+  if (ALIASES[key]) return ALIASES[key];
+  const up = input.trim().toUpperCase();
+  if (up.endsWith("-PERP")) return up;
+  return `${up}-USD-PERP`;
+}
+
+export const DEFAULT_CONFIG = {
+  accountSize: 1000,          // USD in the account you trade
+  riskPercent: 1,             // % of account risked per trade
+  highVolRiskPercent: 0.5,    // % risked when the market is unusually volatile
+  markets: ["BTC-PERP", "NDX-USD-PERP", "CL-PERP", "GC-PERP", "SPX-USD-PERP"],
+  interval: "1h",             // candle size used to find setups
+  fastEma: 20,
+  slowEma: 50,
+  atrPeriod: 14,
+  stopAtr: 1.5,               // stop loss distance = 1.5 x ATR
+  rewardRisk: 2,              // take profit = 2 x the risk
+  freshBars: 3,               // only alert if the crossover happened in the last 3 closed candles
+  maxLeverage: 10,            // never suggest more than this
+  checkEveryMinutes: 15,
+};
+
+export function loadConfig() {
+  const p = join(HERE, "config.json");
+  if (!existsSync(p)) return { ...DEFAULT_CONFIG };
+  try { return { ...DEFAULT_CONFIG, ...JSON.parse(readFileSync(p, "utf8")) }; }
+  catch (e) { throw new Error(`config.json is not valid JSON: ${e.message}`); }
+}
+
+export async function getJson(path, params = {}, bases = BASES) {
+  const qs = new URLSearchParams(
+    Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "")
+  ).toString();
+  let lastErr;
+  for (const base of bases) {
+    const url = `${base}${path}${qs ? `?${qs}` : ""}`;
+    try {
+      const res = await fetch(url, { headers: { accept: "application/json" } });
+      if (!res.ok) { lastErr = new Error(`${res.status} ${res.statusText} from ${url}`); continue; }
+      return { data: await res.json(), source: base };
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("Request failed");
+}
+
+const INTERVAL_MS = { "1m": 6e4, "5m": 3e5, "15m": 9e5, "30m": 18e5, "1h": 36e5, "4h": 144e5, "1d": 864e5 };
+
+// Returns closed candles oldest -> newest: {t, o, h, l, c}
+export async function getCandles(symbol, interval = "1h", limit = 200) {
+  const step = INTERVAL_MS[interval] || 36e5;
+  const startTime = Date.now() - step * (limit + 2);
+  const { data, source } = await getJson("/klines", { symbol, interval, limit, startTime });
+  const rows = Array.isArray(data) ? data : (data.klines || data.candles || data.data || []);
+  const candles = rows.map((r) => Array.isArray(r)
+    ? { t: Number(r[0]), o: +r[1], h: +r[2], l: +r[3], c: +r[4], closeT: Number(r[6] ?? r[0] + step) }
+    : { t: Number(r.openTime ?? r.t), o: +r.open, h: +r.high, l: +r.low, c: +r.close, closeT: Number(r.closeTime ?? (Number(r.openTime ?? r.t) + step)) })
+    .filter((k) => Number.isFinite(k.c))
+    .sort((a, b) => a.t - b.t);
+  // drop the still-forming candle
+  const now = Date.now();
+  const closed = candles.filter((k) => k.closeT <= now);
+  return { candles: closed, source };
+}
+
+export async function getMarkPrices(symbols) {
+  const { data } = await getJson("/ticker/latest", { symbols: symbols.join(",") });
+  const out = {};
+  for (const t of data.tickers || []) out[t.symbol] = { price: Number(t.markPrice), status: t.status };
+  return out;
+}
+
+export function ema(values, period) {
+  const k = 2 / (period + 1);
+  const out = [];
+  let prev;
+  values.forEach((v, i) => {
+    if (i < period - 1) { out.push(NaN); return; }
+    if (i === period - 1) { prev = values.slice(0, period).reduce((a, b) => a + b, 0) / period; out.push(prev); return; }
+    prev = v * k + prev * (1 - k);
+    out.push(prev);
+  });
+  return out;
+}
+
+export function atr(candles, period) {
+  const tr = candles.map((k, i) => i === 0 ? k.h - k.l
+    : Math.max(k.h - k.l, Math.abs(k.h - candles[i - 1].c), Math.abs(k.l - candles[i - 1].c)));
+  const out = [];
+  let prev;
+  tr.forEach((v, i) => {
+    if (i < period - 1) { out.push(NaN); return; }
+    if (i === period - 1) { prev = tr.slice(0, period).reduce((a, b) => a + b, 0) / period; out.push(prev); return; }
+    prev = (prev * (period - 1) + v) / period; // Wilder
+    out.push(prev);
+  });
+  return out;
+}
+
+const round = (x, dp) => Number(x.toFixed(dp));
+const dpFor = (price) => price >= 1000 ? 1 : price >= 10 ? 2 : price >= 1 ? 4 : 6;
+
+// Position size for a given entry/stop under a risk budget.
+export function positionSize({ accountSize, riskPercent, entry, stop, maxLeverage = 10 }) {
+  const riskDollars = accountSize * riskPercent / 100;
+  const perUnit = Math.abs(entry - stop);
+  if (!(perUnit > 0)) throw new Error("Entry and stop must be different prices");
+  let units = riskDollars / perUnit;
+  let notional = units * entry;
+  let capped = false;
+  if (notional > accountSize * maxLeverage) {
+    notional = accountSize * maxLeverage;
+    units = notional / entry;
+    capped = true;
+  }
+  return {
+    riskDollars: round(units * perUnit, 2),
+    units: units >= 1 ? round(units, 4) : Number(units.toPrecision(4)),
+    notionalUSD: round(notional, 2),
+    leverage: round(notional / accountSize, 2),
+    cappedByMaxLeverage: capped,
+  };
+}
+
+// Looks at closed candles and returns a setup or null.
+export function findSetup(symbol, candles, cfg, livePrice) {
+  const need = cfg.slowEma + cfg.freshBars + 5;
+  if (candles.length < need) return { symbol, setup: null, reason: `only ${candles.length} candles, need ${need}` };
+  const closes = candles.map((k) => k.c);
+  const fast = ema(closes, cfg.fastEma);
+  const slow = ema(closes, cfg.slowEma);
+  const a = atr(candles, cfg.atrPeriod);
+  const n = candles.length - 1;
+
+  // most recent crossover within freshBars
+  let dir = null, crossBar = null;
+  for (let i = n; i > n - cfg.freshBars; i--) {
+    const above = fast[i] > slow[i], wasAbove = fast[i - 1] > slow[i - 1];
+    if (above && !wasAbove) { dir = "LONG"; crossBar = i; break; }
+    if (!above && wasAbove) { dir = "SHORT"; crossBar = i; break; }
+  }
+  const trend = fast[n] > slow[n] ? "up" : "down";
+  if (!dir) return { symbol, setup: null, reason: `no fresh crossover (trend ${trend})` };
+  // crossover must still hold on the last closed candle
+  if ((dir === "LONG" && fast[n] <= slow[n]) || (dir === "SHORT" && fast[n] >= slow[n]))
+    return { symbol, setup: null, reason: "crossover reversed" };
+
+  // volatility check: current ATR vs its average of the last 50
+  const recentAtr = a.slice(-50).filter(Number.isFinite);
+  const avgAtr = recentAtr.reduce((x, y) => x + y, 0) / recentAtr.length;
+  const highVol = a[n] > avgAtr * 1.5;
+  const riskPercent = highVol ? cfg.highVolRiskPercent : cfg.riskPercent;
+
+  const entry = Number.isFinite(livePrice) ? livePrice : closes[n];
+  const stopDist = a[n] * cfg.stopAtr;
+  const stop = dir === "LONG" ? entry - stopDist : entry + stopDist;
+  const target = dir === "LONG" ? entry + stopDist * cfg.rewardRisk : entry - stopDist * cfg.rewardRisk;
+  const dp = dpFor(entry);
+  const size = positionSize({ accountSize: cfg.accountSize, riskPercent, entry, stop, maxLeverage: cfg.maxLeverage });
+
+  return {
+    symbol,
+    name: NICE_NAMES[symbol] || symbol,
+    setup: {
+      direction: dir,
+      entry: round(entry, dp),
+      stopLoss: round(stop, dp),
+      takeProfit: round(target, dp),
+      riskPercent,
+      highVolatility: highVol,
+      ...size,
+      signalCandleTime: new Date(candles[crossBar].t).toISOString(),
+      why: `${cfg.fastEma} EMA crossed ${dir === "LONG" ? "above" : "below"} the ${cfg.slowEma} EMA on the ${cfg.interval} chart; stop is ${cfg.stopAtr}x ATR, target ${cfg.rewardRisk}R.` +
+        (highVol ? " Volatility is high, so risk is cut." : ""),
+    },
+  };
+}
+
+export async function scanMarkets(cfg, markets = cfg.markets) {
+  let prices = {};
+  try { prices = await getMarkPrices(markets); } catch { /* fall back to last close */ }
+  const results = [];
+  for (const sym of markets) {
+    try {
+      if (prices[sym] && prices[sym].status && prices[sym].status !== "TRADING") {
+        results.push({ symbol: sym, setup: null, reason: `market status ${prices[sym].status}` });
+        continue;
+      }
+      const { candles, source } = await getCandles(sym, cfg.interval, 200);
+      const step = INTERVAL_MS[cfg.interval] || 36e5;
+      const last = candles[candles.length - 1];
+      if (!last || Date.now() - last.closeT > step * 3) {
+        results.push({ symbol: sym, setup: null, reason: `candle data is stale (latest ${last ? new Date(last.closeT).toISOString() : "none"} from ${source}) — skipped` });
+        continue;
+      }
+      results.push(findSetup(sym, candles, cfg, prices[sym]?.price));
+    } catch (e) {
+      results.push({ symbol: sym, setup: null, error: e.message });
+    }
+  }
+  return results;
+}
+
+export function formatAlert(r) {
+  const s = r.setup;
+  return `${r.name}: ${s.direction} at ${s.entry}\nStop ${s.stopLoss} | Target ${s.takeProfit}\n` +
+    `Size ${s.units} (≈$${s.notionalUSD}, ${s.leverage}x) | Risk $${s.riskDollars} (${s.riskPercent}%)` +
+    (s.highVolatility ? " | High volatility" : "") + (s.cappedByMaxLeverage ? " | Capped by max leverage" : "");
+}
